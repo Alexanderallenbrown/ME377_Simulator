@@ -48,36 +48,30 @@
       position: relative;
     }
     .tooltip-popover {
-      visibility: hidden;
-      opacity: 0;
       position: absolute;
-      left: 104%;
-      top: 0;
-      width: 330px;
+      left: 0;
+      top: calc(100% + 6px);
+      width: 100%;
+      min-width: 240px;
       background: rgba(9, 13, 24, 0.97);
       border: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 10px;
-      padding: 12px;
-      z-index: 100;
+      padding: 10px;
+      z-index: 60;
       pointer-events: none;
-      transition: opacity 0.16s ease, transform 0.16s ease;
-      transform: translateX(-6px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
       font-size: 11px;
       line-height: 1.45;
       color: #cbd5e1;
     }
     .tooltip-wrapper:hover .tooltip-popover {
-      visibility: visible;
       opacity: 1;
-      transform: translateX(0);
-    }
-    @media (max-width: 768px) {
-      .tooltip-popover {
-        left: 0;
-        top: 108%;
-        width: 290px;
-      }
+      visibility: visible;
+      transform: translateY(0);
     }
     /* Custom Scrollbar for drawer */
     ::-webkit-scrollbar {
@@ -97,6 +91,31 @@
     .drag-handle:active {
       cursor: grabbing;
     }
+    .resizable-panel {
+      resize: both;
+      overflow: auto;
+      min-width: 220px;
+      min-height: 42px;
+    }
+    .resize-corner-grip {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 14px;
+      height: 14px;
+      cursor: nwse-resize;
+      z-index: 30;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      color: rgba(148, 163, 184, 0.75);
+      font-size: 10px;
+      line-height: 1;
+      user-select: none;
+    }
+    .resize-corner-grip:hover {
+      color: #38bdf8;
+    }
   </style>
 </head>
 <body>
@@ -104,10 +123,10 @@
   <!-- Fullscreen WebGL Viewport -->
   <div id="canvas-container"></div>
 
-  <!-- Primary Left Vertical Control Panel (Movable & Collapsible) -->
-  <section id="panel-controls" style="top: 16px; left: 16px; width: 256px;" class="fixed z-30 glass-panel rounded-2xl flex flex-col overflow-hidden">
+  <!-- Left Docked Primary Simulation Controls Panel (Movable, Resizable WxH & Collapsible) -->
+  <section id="panel-controls" style="top: 16px; left: 16px; width: 256px;" class="fixed glass-panel rounded-2xl z-20 flex flex-col resizable-panel">
     <!-- Draggable & Collapsible Header -->
-    <div data-drag-target="panel-controls" class="drag-handle px-3 py-2 bg-slate-900/80 border-b border-slate-700/70 flex items-center justify-between gap-2">
+    <div data-drag-target="panel-controls" class="drag-handle px-3 py-2 bg-slate-900/80 border-b border-slate-700/70 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="text-slate-500 text-xs leading-none select-none">⋮⋮</span>
         <h1 class="text-xs font-bold tracking-wide text-white truncate">VDS-10DOF</h1>
@@ -117,15 +136,16 @@
     </div>
 
     <!-- Panel Body -->
-    <div id="panel-controls-body" class="p-3 flex flex-col gap-2.5">
-      <!-- Run / Pause + Reset -->
+    <div id="panel-controls-body" class="p-3 flex flex-col gap-2.5 flex-1 overflow-y-auto">
+      <!-- Run / Pause & Reset Buttons -->
       <div class="grid grid-cols-3 gap-1.5">
         <button id="btn-run" class="col-span-2 px-3 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/40 transition">
           <svg id="icon-play" class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-          <svg id="icon-pause" class="w-3.5 h-3.5 shrink-0 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+          <svg id="icon-pause" class="w-3.5 h-3.5 shrink-0 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zm6.5 0a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
           <span id="label-run">Run</span>
         </button>
-        <button id="btn-reset" class="px-2.5 py-2 rounded-lg font-medium text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+
+        <button id="btn-reset" class="px-2.5 py-2 rounded-lg font-medium text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="Reset Simulation to t = 0">
           Reset
         </button>
       </div>
@@ -133,9 +153,9 @@
       <!-- Render Speed Selector -->
       <div class="flex items-center justify-between gap-2">
         <label for="select-speed" class="text-[11px] font-medium text-slate-300 shrink-0">Render Speed</label>
-        <select id="select-speed" class="w-32 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] mono text-sky-300 focus:outline-none focus:border-sky-500">
+        <select id="select-speed" class="w-32 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-sky-500">
           <option value="0.25">0.25x Slow-Mo</option>
-          <option value="0.5">0.50x Half</option>
+          <option value="0.5">0.5x Slow-Mo</option>
           <option value="1.0" selected>1.0x Real-Time</option>
           <option value="2.0">2.0x Fast</option>
           <option value="5.0">5.0x Very Fast</option>
@@ -180,10 +200,11 @@
         <span id="label-drawer-toggle" class="mono text-[10px] text-sky-400">Shown</span>
       </button>
     </div>
+    <div data-resize-target="panel-controls" class="resize-corner-grip" title="Drag to resize width & height">◢</div>
   </section>
 
-  <!-- Left Docked Experiment & Model Inputs Panel (Movable & Collapsible) -->
-  <aside id="left-drawer" style="top: 294px; left: 16px; width: 256px; max-height: calc(100vh - 385px);" class="fixed glass-panel rounded-2xl z-20 flex flex-col overflow-hidden">
+  <!-- Left Docked Experiment & Model Inputs Panel (Movable, Resizable WxH & Collapsible) -->
+  <aside id="left-drawer" style="top: 294px; left: 16px; width: 256px; height: calc(100vh - 310px);" class="fixed glass-panel rounded-2xl z-20 flex flex-col resizable-panel">
     <!-- Draggable & Collapsible Header -->
     <div data-drag-target="left-drawer" class="drag-handle px-3 py-2 bg-slate-900/80 border-b border-slate-700/70 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-1.5 min-w-0">
@@ -193,8 +214,7 @@
       <button type="button" data-collapse-target="left-drawer-body" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center justify-center shrink-0 transition" title="Collapse / Expand Inputs">−</button>
     </div>
 
-    <div id="left-drawer-body" class="p-3 flex flex-col gap-2.5 overflow-y-auto">
-      <div class="text-[10px] text-slate-400 -mt-1">Hover file buttons for format hints</div>
+    <div id="left-drawer-body" class="p-3 flex flex-col gap-2.5 flex-1 overflow-y-auto">
 
       <!-- 1. Vehicle Parameters Upload -->
       <div class="tooltip-wrapper">
@@ -375,6 +395,7 @@ kiSpeed = 3.0
         <div class="flex justify-between"><span class="text-slate-400">Track Length:</span><span id="info-track-len" class="text-slate-200">685.0 m</span></div>
       </div>
     </div>
+    <div data-resize-target="left-drawer" class="resize-corner-grip" title="Drag to resize width & height">◢</div>
   </aside>
 
   <!-- Bottom Live Telemetry HUD Bar (Movable & Collapsible) -->
@@ -2148,6 +2169,55 @@ maxHandwheelRad = 9.4248
         handle.addEventListener('pointerup', stopDrag);
         handle.addEventListener('pointercancel', stopDrag);
       });
+
+      // 3. Explicit corner resize handles (both width & height)
+      let resizingPanel = null;
+      let startX = 0, startY = 0, startW = 0, startH = 0;
+
+      document.querySelectorAll('[data-resize-target]').forEach((grip) => {
+        grip.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          const panelId = grip.getAttribute('data-resize-target');
+          const panel = document.getElementById(panelId);
+          if (!panel) return;
+
+          const rect = panel.getBoundingClientRect();
+          panel.style.left = `${rect.left}px`;
+          panel.style.top = `${rect.top}px`;
+          panel.style.width = `${rect.width}px`;
+          panel.style.height = `${rect.height}px`;
+          panel.style.maxHeight = 'none';
+          panel.style.right = 'auto';
+          panel.style.bottom = 'auto';
+
+          resizingPanel = panel;
+          startX = e.clientX;
+          startY = e.clientY;
+          startW = rect.width;
+          startH = rect.height;
+          grip.setPointerCapture(e.pointerId);
+        });
+
+        grip.addEventListener('pointermove', (e) => {
+          if (!resizingPanel) return;
+          e.stopPropagation();
+          const rect = resizingPanel.getBoundingClientRect();
+          const maxW = window.innerWidth - rect.left - 8;
+          const maxH = window.innerHeight - rect.top - 8;
+          const nextW = Math.max(220, Math.min(maxW, startW + (e.clientX - startX)));
+          const nextH = Math.max(48, Math.min(maxH, startH + (e.clientY - startY)));
+          resizingPanel.style.width = `${nextW}px`;
+          resizingPanel.style.height = `${nextH}px`;
+        });
+
+        const stopResize = (e) => {
+          if (!resizingPanel) return;
+          e.stopPropagation();
+          resizingPanel = null;
+        };
+        grip.addEventListener('pointerup', stopResize);
+        grip.addEventListener('pointercancel', stopResize);
+      });
     }
     initDraggableAndCollapsiblePanels();
 
@@ -2233,6 +2303,35 @@ maxHandwheelRad = 9.4248
     }
 
     document.getElementById('input-body-mesh').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file || !vehicle) return;
+      loadGeometryFromFile(file, (geom) => {
+        geom.computeBoundingBox();
+        const box = geom.boundingBox;
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+
+        geom.translate(-center.x, -center.y, -center.z);
+        const targetLen = (vehicle.p.a + vehicle.p.b) + 1.5;
+        const scale = targetLen / Math.max(0.01, size.x);
+        geom.scale(scale, scale, scale);
+
+        const mesh = new THREE.Mesh(
+          geom,
+          new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.5, roughness: 0.3 })
+        );
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        customBodyMesh = mesh;
+        document.getElementById('filename-body-mesh').textContent = file.name;
+        rebuildVehicleDimensions();
+        showToast(`Applied custom body mesh: ${file.name}`);
+      });
+    });
+
+    document.getElementById('input-wheel-mesh').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file || !vehicle) return;
       loadGeometryFromFile(file, (geom) => {
