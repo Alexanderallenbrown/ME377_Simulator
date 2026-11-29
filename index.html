@@ -278,7 +278,7 @@ brakeBiasFront = 0.65
             </span>
             <span id="status-road" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400">Default</span>
           </div>
-          <div class="text-[10px] text-slate-400 mt-1 truncate" id="filename-road">default_road.txt (685m Course)</div>
+          <div class="text-[10px] text-slate-400 mt-1 truncate" id="filename-road">default_road.txt (765m Handling)</div>
           <input type="file" id="input-road" accept=".txt,.csv" class="hidden" />
         </label>
         <!-- Hover Format Tooltip -->
@@ -305,27 +305,27 @@ brakeBiasFront = 0.65
             </span>
             <span id="status-driver" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400">Default</span>
           </div>
-          <div class="text-[10px] text-slate-400 mt-1 truncate" id="filename-driver">default_driver.txt (DLC + Cornering)</div>
+          <div class="text-[10px] text-slate-400 mt-1 truncate" id="filename-driver">default_driver.txt (Aggressive)</div>
           <input type="file" id="input-driver" accept=".txt,.ini,.csv" class="hidden" />
         </label>
         <!-- Hover Format Tooltip -->
         <div class="tooltip-popover">
           <div class="font-bold text-emerald-300 mb-1">Driver Gains & Speed Profile (.txt)</div>
           <p class="text-slate-300 mb-1.5">Optional Pure Pursuit / PI gains at top, followed by <code class="text-emerald-300">[SPEED_PROFILE]</code> (or raw 3-column table). Positive <code class="text-emerald-300">goal_lateral_offset</code> shifts left (+Y):</p>
-          <pre class="bg-slate-950 p-2 rounded text-[10px] mono text-slate-300 overflow-x-auto">lookaheadMin = 6.0
-lookaheadGain = 0.45
-kpSteer = 1.0
-kdSteer = 0.0
-kpSpeed = 18.0
-kiSpeed = 3.0
+          <pre class="bg-slate-950 p-2 rounded text-[10px] mono text-slate-300 overflow-x-auto">lookaheadMin = 5.5
+lookaheadGain = 0.38
+kpSteer = 1.05
+kdSteer = 0.02
+kpSpeed = 24.0
+kiSpeed = 4.0
 
 [SPEED_PROFILE]
 # station [m], goal_speed [m/s], offset [m]
-0.0,   16.0,  0.0
-60.0,  22.0,  0.0
-110.0, 22.0,  3.5
-150.0, 22.0,  3.5
-180.0, 18.0,  0.0</pre>
+0.0,   20.0,  0.0
+55.0,  24.0,  0.0
+72.0,  24.0,  3.5
+98.0,  24.0,  3.5
+115.0, 24.0,  0.0</pre>
         </div>
       </div>
 
@@ -392,7 +392,7 @@ kiSpeed = 3.0
       <div class="bg-slate-950/70 rounded-xl p-2 border border-slate-800 text-[10px] mono space-y-0.5">
         <div class="flex justify-between"><span class="text-slate-400">Physics / Driver:</span><span class="text-sky-300">500Hz / 50Hz</span></div>
         <div class="flex justify-between"><span class="text-slate-400">Drivetrain:</span><span id="info-drivetrain" class="text-amber-300">RWD • 6-Spd</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Track Length:</span><span id="info-track-len" class="text-slate-200">685.0 m</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Track Length:</span><span id="info-track-len" class="text-slate-200">765.0 m</span></div>
       </div>
     </div>
     <div data-resize-target="left-drawer" class="resize-corner-grip" title="Drag to resize width & height">◢</div>
@@ -639,35 +639,63 @@ downshiftRPMMax = 3200
  9.4248,  0.6283
 `;
 
-    // Generate a rich 680m proving-ground track (Straight -> 100m Radius Left Sweeper -> Straight -> Right Hairpin -> Return)
+    // Generate a monotonically advancing ~765m proving-ground handling circuit
+    // (never doubles back on itself; heading stays within [-60 deg, +75 deg]):
+    // 1. 170m High-Speed Straight (with rapid 24 m/s double lane change)
+    // 2. Heavy braking into a 75-deg Left Sweeper (R = 26m -> ~0.82g lateral)
+    // 3. 95m Diagonal Acceleration Chute
+    // 4. High-G 135-deg Right Switchback Bend (R = 32m -> ~0.82g lateral)
+    // 5. Fast S-Chicane (60-deg Left R = 40m -> 45-deg Right R = 42m -> ~0.86g)
+    // 6. 105m Final Exit Straight
     function generateDefaultRoadText() {
       const lines = ['# station [m], X [m], Y [m], Z [m]'];
       let s = 0, x = 0, y = 0, z = 0, heading = 0;
-      const ds = 5.0;
+      const ds = 2.5; // Fine 2.5m spacing for crisp curvature transitions
 
       const addSegment = (length, curvature, grade = 0) => {
-        const steps = Math.round(length / ds);
+        const steps = Math.max(1, Math.round(length / ds));
+        const stepDs = length / steps;
         for (let i = 0; i < steps; i++) {
           lines.push(`${s.toFixed(2)}, ${x.toFixed(3)}, ${y.toFixed(3)}, ${z.toFixed(3)}`);
-          heading += curvature * ds;
-          x += Math.cos(heading) * ds;
-          y += Math.sin(heading) * ds;
-          z += grade * ds;
-          s += ds;
+          heading += curvature * stepDs;
+          x += Math.cos(heading) * stepDs;
+          y += Math.sin(heading) * stepDs;
+          z += grade * stepDs;
+          s += stepDs;
         }
       };
 
-      // 1. 180m Straight (includes double lane-change maneuver in speed profile)
-      addSegment(180, 0.0, 0.0);
-      // 2. 90-degree constant-radius left turn (R = 90m -> length = 141.37m)
-      addSegment(Math.PI * 0.5 * 90, 1.0 / 90.0, 0.0);
-      // 3. 120m Straight
-      addSegment(120, 0.0, 0.0);
-      // 4. Sweeping S-curve chicane (left then right, R = 65m)
-      addSegment(60, 1.0 / 65.0, 0.0);
-      addSegment(60, -1.0 / 65.0, 0.0);
-      // 5. Final 120m straight
-      addSegment(120, 0.0, 0.0);
+      // Smooth clothoid-like entry/exit helper to prevent step curvature jumps
+      const addTurnWithTransition = (arcLen, maxCurvature, transLen = 12.0) => {
+        const nTrans = Math.max(2, Math.round(transLen / ds));
+        for (let i = 1; i <= nTrans; i++) {
+          addSegment(transLen / nTrans, maxCurvature * (i / nTrans));
+        }
+        addSegment(arcLen, maxCurvature);
+        for (let i = nTrans - 1; i >= 1; i--) {
+          addSegment(transLen / nTrans, maxCurvature * (i / nTrans));
+        }
+      };
+
+      // 1. 170m Straight (rapid double lane change occurs here at 24 m/s)
+      addSegment(170, 0.0, 0.0);
+
+      // 2. Tight 75-deg Left Corner (R = 26m, heading: 0 deg -> +75 deg)
+      addTurnWithTransition((75 * Math.PI / 180) * 26.0, 1.0 / 26.0, 12.0);
+
+      // 3. 95m Acceleration Straight (along +75 deg)
+      addSegment(95, 0.0, 0.0);
+
+      // 4. High-G 135-deg Right Switchback Bend (R = 32m, heading: +75 deg -> -60 deg)
+      addTurnWithTransition((135 * Math.PI / 180) * 32.0, -1.0 / 32.0, 14.0);
+
+      // 5. Fast S-Chicane (60-deg Left R = 40m -> 45-deg Right R = 42m, heading: -60 -> 0 -> -45 deg)
+      addTurnWithTransition((60 * Math.PI / 180) * 40.0,  1.0 / 40.0, 10.0);
+      addTurnWithTransition((45 * Math.PI / 180) * 42.0, -1.0 / 42.0, 10.0);
+
+      // 6. Final 105m Exit Straight
+      addSegment(105, 0.0, 0.0);
+
       lines.push(`${s.toFixed(2)}, ${x.toFixed(3)}, ${y.toFixed(3)}, ${z.toFixed(3)}`);
       return lines.join('\n');
     }
@@ -675,30 +703,40 @@ downshiftRPMMax = 3200
     const DEFAULT_ROAD_TEXT = generateDefaultRoadText();
 
     const DEFAULT_DRIVER_TEXT = `# ============================================================================
-# default_driver.txt - Pure Pursuit + Speed Profile Controller
+# default_driver.txt - High-G Proving Ground Driver & Speed Profile (~0.85g)
 # ============================================================================
-lookaheadMin = 6.0
-lookaheadGain = 0.45
-speedPreviewDist = 12.0
-kpSteer = 1.0
-kdSteer = 0.0
-kpSpeed = 20.0
-kiSpeed = 3.5
+lookaheadMin = 5.5
+lookaheadGain = 0.38
+speedPreviewDist = 14.0
+kpSteer = 1.05
+kdSteer = 0.02
+kpSpeed = 24.0
+kiSpeed = 4.0
 maxHandwheelRad = 9.4248
 
 [SPEED_PROFILE]
 # station [m], goal_speed [m/s], goal_lateral_offset [m] (+ = left)
-0.0,    16.0,  0.0
-35.0,   20.0,  0.0
-65.0,   20.0,  0.0
-85.0,   20.0,  3.2
-115.0,  20.0,  3.2
-135.0,  20.0,  0.0
-175.0,  21.0,  0.0
-325.0,  21.0,  0.0
-440.0,  17.5,  0.0
-565.0,  22.0,  0.0
-685.0,  22.0,  0.0
+# 1. Rapid 24 m/s Double Lane Change (0.75g - 0.85g transient load transfer)
+0.0,    20.0,  0.0
+42.0,   24.0,  0.0
+58.0,   24.0,  3.5
+88.0,   24.0,  3.5
+105.0,  24.0,  0.0
+
+# 2. Hard Trail-Braking into R=26m Left Sweeper (14.5 m/s -> ~0.82g lateral)
+135.0,  24.5,  0.0
+172.0,  14.5,  0.0
+225.0,  15.0,  0.0
+
+# 3. Full-Throttle Chute & High-G R=32m Right Switchback (16.0 m/s -> ~0.82g)
+275.0,  22.0,  0.0
+320.0,  16.0,  0.0
+415.0,  16.5,  0.0
+
+# 4. Fast S-Chicane (R=40m / R=42m @ 18.6 m/s -> ~0.87g) & Exit Sprint
+455.0,  18.6,  0.0
+565.0,  18.6,  0.0
+660.0,  25.0,  0.0
 `;
 
     // ========================================================================
@@ -1530,7 +1568,7 @@ maxHandwheelRad = 9.4248
 
       // Dense sampling along road station for smooth ribbon
       const totalLen = driver.getTotalLength();
-      const stepDist = 2.0;
+      const stepDist = 1.5;
       const numSamples = Math.max(2, Math.ceil(totalLen / stepDist) + 1);
       const roadWidth = 9.0; // 9m two-lane proving ground road
 
