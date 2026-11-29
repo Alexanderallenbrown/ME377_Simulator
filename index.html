@@ -1675,11 +1675,12 @@ maxHandwheelRad = 9.4248
 
       wheelNodes.push({ steerPivot, spinGroup, spinAngle: 0 });
 
-      // Lateral & Longitudinal Tire Force Debug Arrows
-      const arrowFy = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(), 1, 0x38bdf8, 0.25, 0.18);
-      const arrowFx = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, 0xf59e0b, 0.25, 0.18);
-      scene.add(arrowFy, arrowFx);
-      tireForceArrows.push({ arrowFy, arrowFx });
+      // Resultant Planar Tire Force Vector + Lateral (Fy) & Longitudinal (Fx) Component Arrows
+      const arrowFxy = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(), 1, 0x38bdf8, 0.32, 0.22);
+      const arrowFy  = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(), 1, 0x10b981, 0.22, 0.14);
+      const arrowFx  = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0),  new THREE.Vector3(), 1, 0xf59e0b, 0.22, 0.14);
+      scene.add(arrowFxy, arrowFy, arrowFx);
+      tireForceArrows.push({ arrowFxy, arrowFy, arrowFx });
     }
 
     function createDefaultWheelMesh(Re) {
@@ -1820,6 +1821,11 @@ maxHandwheelRad = 9.4248
       const cAmber   = new THREE.Color(0xf59e0b); // 65% grip utilization
       const cCrimson = new THREE.Color(0xef4444); // 95-100% full slide
 
+      // Chassis longitudinal (+X fwd) and lateral (+Y left -> -Z Three.js) unit vectors in world space
+      const lonUnit = new THREE.Vector3(Math.cos(psi), 0, -Math.sin(psi));
+      const latUnit = new THREE.Vector3(-Math.sin(psi), 0, -Math.cos(psi));
+      const forceScale = 1.0 / 1100.0; // 1.0 m per 1100 N
+
       for (let i = 0; i < 4; i++) {
         const c = vehicle.corners[i];
         const Re_i = vehicle.Re[i];
@@ -1833,17 +1839,20 @@ maxHandwheelRad = 9.4248
         node.spinAngle -= omegas[i] * dtVisual;
         node.spinGroup.rotation.z = node.spinAngle;
 
-        // Tire force arrows (scaled prominently for mild driving + color-coded by friction circle saturation)
+        // Tire force arrows (resultant vector + proportional Fx/Fy components, color-coded by grip saturation)
         const arrows = tireForceArrows[i];
-        arrows.arrowFy.visible = showForces;
-        arrows.arrowFx.visible = showForces;
-        if (showForces) {
+        if (!showForces) {
+          arrows.arrowFxy.visible = false;
+          arrows.arrowFy.visible = false;
+          arrows.arrowFx.visible = false;
+        } else {
           const worldWheelPos = new THREE.Vector3();
           node.steerPivot.getWorldPosition(worldWheelPos);
           worldWheelPos.y = roadZ + 0.12;
 
           const Fy_b = latestTelemetry.Fy_body[i];
           const Fx_b = latestTelemetry.Fx_body[i];
+          const Fmag = Math.hypot(Fx_b, Fy_b);
           const sat  = latestTelemetry.sat ? latestTelemetry.sat[i] : 0;
 
           // Smooth color ramp: Emerald (0%) -> Amber (65%) -> Crimson (95-100%)
@@ -1852,26 +1861,50 @@ maxHandwheelRad = 9.4248
           } else {
             gripColor.copy(cAmber).lerp(cCrimson, Math.min(1, (sat - 0.65) / 0.30));
           }
-          arrows.arrowFy.setColor(gripColor);
-          arrows.arrowFx.setColor(gripColor);
 
-          // Enhanced length scaling (~2.0m at 2500N, visible even under mild cornering/braking)
-          const lenFy = Math.min(5.5, Math.abs(Fy_b) / 1150 + 0.35);
-          const lenFx = Math.min(5.5, Math.abs(Fx_b) / 1150 + 0.35);
+          // 1. True Resultant Horizontal Tire Force Vector (points toward turn center in steady-state cornering)
+          if (Fmag > 20) {
+            arrows.arrowFxy.visible = true;
+            const resDir = new THREE.Vector3()
+              .addScaledVector(lonUnit, Fx_b)
+              .addScaledVector(latUnit, Fy_b)
+              .normalize();
+            const lenFxy = Math.min(6.0, Fmag * forceScale);
+            arrows.arrowFxy.setColor(gripColor);
+            arrows.arrowFxy.position.copy(worldWheelPos);
+            arrows.arrowFxy.setDirection(resDir);
+            arrows.arrowFxy.setLength(lenFxy, Math.min(0.48, lenFxy * 0.28), Math.min(0.30, lenFxy * 0.16));
+          } else {
+            arrows.arrowFxy.visible = false;
+          }
 
-          // Lateral force direction in world Three.js
-          const latDirIso = new THREE.Vector3(-Math.sin(psi), 0, -Math.cos(psi)).normalize();
-          if (Fy_b < 0) latDirIso.negate();
-          arrows.arrowFy.position.copy(worldWheelPos);
-          arrows.arrowFy.setDirection(latDirIso);
-          arrows.arrowFy.setLength(lenFy, Math.min(0.45, lenFy * 0.28), Math.min(0.28, lenFy * 0.16));
+          // 2. Lateral Component Arrow (Fy_body) — hidden when near zero so it never skews perception
+          if (Math.abs(Fy_b) > 20) {
+            arrows.arrowFy.visible = true;
+            const lenFy = Math.min(5.5, Math.abs(Fy_b) * forceScale);
+            const latDir = latUnit.clone();
+            if (Fy_b < 0) latDir.negate();
+            arrows.arrowFy.setColor(0x38bdf8);
+            arrows.arrowFy.position.copy(worldWheelPos);
+            arrows.arrowFy.setDirection(latDir);
+            arrows.arrowFy.setLength(lenFy, Math.min(0.36, lenFy * 0.25), Math.min(0.22, lenFy * 0.14));
+          } else {
+            arrows.arrowFy.visible = false;
+          }
 
-          // Longitudinal force direction in world Three.js
-          const lonDirIso = new THREE.Vector3(Math.cos(psi), 0, -Math.sin(psi)).normalize();
-          if (Fx_b < 0) lonDirIso.negate();
-          arrows.arrowFx.position.copy(worldWheelPos);
-          arrows.arrowFx.setDirection(lonDirIso);
-          arrows.arrowFx.setLength(lenFx, Math.min(0.45, lenFx * 0.28), Math.min(0.28, lenFx * 0.16));
+          // 3. Longitudinal Component Arrow (Fx_body) — hidden when near zero
+          if (Math.abs(Fx_b) > 20) {
+            arrows.arrowFx.visible = true;
+            const lenFx = Math.min(5.5, Math.abs(Fx_b) * forceScale);
+            const lonDir = lonUnit.clone();
+            if (Fx_b < 0) lonDir.negate();
+            arrows.arrowFx.setColor(0xf59e0b);
+            arrows.arrowFx.position.copy(worldWheelPos);
+            arrows.arrowFx.setDirection(lonDir);
+            arrows.arrowFx.setLength(lenFx, Math.min(0.36, lenFx * 0.25), Math.min(0.22, lenFx * 0.14));
+          } else {
+            arrows.arrowFx.visible = false;
+          }
         }
       }
 
