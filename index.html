@@ -219,7 +219,7 @@
         <ul class="space-y-1.5 text-[11px] text-slate-300 list-disc pl-4">
           <li><strong class="text-white">10-DOF Vehicle Dynamics (500 Hz RK4):</strong> Nonlinear 6-DOF sprung-mass motion (longitudinal, lateral, heave, roll, pitch, yaw) coupled with 4 independent wheel-spin degrees of freedom in ISO 8855 coordinates (<span class="mono text-sky-300">+X</span> forward, <span class="mono text-sky-300">+Y</span> left, <span class="mono text-sky-300">+Z</span> up).</li>
           <li><strong class="text-white">Kinematic Roll &amp; Pitch Centers:</strong> Jounce-dependent lookup tables (<span class="mono text-amber-300">[RC_HEIGHT_*]</span>, <span class="mono text-amber-300">[PC_HEIGHT_*]</span>) compute instantaneous jacking forces, accurately splitting weight transfer between elastic suspension deflection and kinematic anti-roll, anti-dive, and anti-squat geometry.</li>
-          <li><strong class="text-white">Suspension Kinematics Lookup Tables:</strong> Jounce- and roll-dependent lookup tables capture <strong class="text-slate-100">bump steer</strong> (<span class="mono text-amber-300">[BUMP_STEER_*]</span>), <strong class="text-slate-100">roll steer</strong> (<span class="mono text-amber-300">[ROLL_STEER_*]</span>), and <strong class="text-slate-100">camber gain</strong> (<span class="mono text-amber-300">[CAMBER_GAIN_*]</span>) across front and rear axles, feeding dynamic road-wheel toe and inclination camber thrust into the tire model.</li>
+          <li><strong class="text-white">3D Suspension &amp; Steering Kinematics Lookup Tables:</strong> Jounce-, roll-, and steer-dependent lookup tables capture <strong class="text-slate-100">bump steer</strong> (<span class="mono text-amber-300">[BUMP_STEER_*]</span>), <strong class="text-slate-100">roll steer</strong> (<span class="mono text-amber-300">[ROLL_STEER_*]</span>), <strong class="text-slate-100">camber gain &amp; steer camber</strong> (<span class="mono text-amber-300">[CAMBER_GAIN_*]</span>, <span class="mono text-amber-300">[STEER_CAMBER_*]</span>), <strong class="text-slate-100">kingpin weight jacking</strong> (<span class="mono text-amber-300">[STEER_JACK_*]</span>), <strong class="text-slate-100">dynamic track scrub</strong> (<span class="mono text-amber-300">[TRACK_SCRUB_*]</span>), and <strong class="text-slate-100">wheel recession</strong> (<span class="mono text-amber-300">[WHEEL_RECESSION_*]</span>).</li>
           <li><strong class="text-white">Combined-Slip Brush Tire Model:</strong> Nonlinear combined longitudinal and lateral tire forces with load-sensitive peak friction &mu;(F<sub>z</sub>), camber thrust (C<sub>&gamma;</sub>), friction circle saturation during combined tractive and cornering behavior, and inside-wheel unloading.</li>
           <li><strong class="text-white">Longitudinal &amp; Powertrain Equilibrium:</strong> Aerodynamic drag and axle lift/downforce, tire rolling resistance (C<sub>rr</sub>), road grade gravity components, front/rear brake bias, FWD/RWD/AWD torque splits, and a 6-speed automatic gearbox with a quadratic engine torque curve.</li>
         </ul>
@@ -296,7 +296,12 @@ driveType = RWD
 [BUMP_STEER_FRONT] # jounce [m], toe_in [rad]
 [ROLL_STEER_FRONT] # roll_phi [rad], steer [rad]
 [CAMBER_GAIN_FRONT] # jounce [m], d_camber [rad]
-[STEER_FL] # handwheel [rad], roadwheel [rad]</pre>
+[STEER_FL] # handwheel [rad], roadwheel [rad]
+# Optional 3D Kinematics Tables (auto-exported by Workbench):
+[STEER_CAMBER_FL] # roadwheel [rad], d_camber [rad]
+[STEER_JACK_FL] # roadwheel [rad], dz_wheel [m]
+[TRACK_SCRUB_FRONT] # jounce [m], dy_cp [m]
+[WHEEL_RECESSION_FRONT] # jounce [m], dx_wheel [m]</pre>
         </div>
       </div>
 
@@ -880,6 +885,28 @@ maxHandwheelRad = 9.4248
       return table[last][1];
     }
 
+    function interp1DSlope(table, x) {
+      if (!table || table.length < 2) return 0;
+      if (x <= table[0][0]) {
+        const dx = table[1][0] - table[0][0];
+        return Math.abs(dx) > 1e-9 ? (table[1][1] - table[0][1]) / dx : 0;
+      }
+      const last = table.length - 1;
+      if (x >= table[last][0]) {
+        const dx = table[last][0] - table[last - 1][0];
+        return Math.abs(dx) > 1e-9 ? (table[last][1] - table[last - 1][1]) / dx : 0;
+      }
+      for (let i = 0; i < last; i++) {
+        const [x0, y0] = table[i];
+        const [x1, y1] = table[i + 1];
+        if (x >= x0 && x <= x1) {
+          const dx = x1 - x0;
+          return Math.abs(dx) > 1e-9 ? (y1 - y0) / dx : 0;
+        }
+      }
+      return 0;
+    }
+
     function parseVehicleConfig(text) {
       const cfg = {};
       const lines = text.split('\n');
@@ -913,6 +940,16 @@ maxHandwheelRad = 9.4248
       cfg.camberGainR = parseTable(text, 'CAMBER_GAIN_REAR') || [[-0.1, 0], [0, 0], [0.1, 0]];
       cfg.steerTableFL = parseTable(text, 'STEER_FL') || [[-9.4248, -0.6283], [0, 0], [9.4248, 0.6283]];
       cfg.steerTableFR = parseTable(text, 'STEER_FR') || [[-9.4248, -0.6283], [0, 0], [9.4248, 0.6283]];
+
+      // Optional 3D kinematic coupling tables (default to 0 so legacy .txt files remain 100% unchanged)
+      cfg.steerCamberFL = parseTable(text, 'STEER_CAMBER_FL') || [[0, 0]];
+      cfg.steerCamberFR = parseTable(text, 'STEER_CAMBER_FR') || [[0, 0]];
+      cfg.steerJackFL   = parseTable(text, 'STEER_JACK_FL')   || [[0, 0]];
+      cfg.steerJackFR   = parseTable(text, 'STEER_JACK_FR')   || [[0, 0]];
+      cfg.trackScrubF   = parseTable(text, 'TRACK_SCRUB_FRONT') || [[0, 0]];
+      cfg.trackScrubR   = parseTable(text, 'TRACK_SCRUB_REAR')  || [[0, 0]];
+      cfg.wheelRecessF  = parseTable(text, 'WHEEL_RECESSION_FRONT') || [[0, 0]];
+      cfg.wheelRecessR  = parseTable(text, 'WHEEL_RECESSION_REAR')  || [[0, 0]];
       return cfg;
     }
 
@@ -1096,12 +1133,22 @@ maxHandwheelRad = 9.4248
         const [X, Y, psi, vx, vy, r, zs, phi, theta, dzs, p_rate, q_rate, w0, w1, w2, w3] = state;
         const omegas = [w0, w1, w2, w3];
 
-        // Precompute corner jounce & jounce rate for kinematic lookup tables
+        // Preliminary handwheel road angles for kingpin vertical jacking displacement
+        const deltaHW_FL = interp1D(p.steerTableFL, inputs.handwheelRad);
+        const deltaHW_FR = interp1D(p.steerTableFR, inputs.handwheelRad);
+        const steerJack = [
+          interp1D(p.steerJackFL, deltaHW_FL),
+          interp1D(p.steerJackFR, deltaHW_FR),
+          0,
+          0
+        ];
+
+        // Corner jounce (including kingpin steering jacking) & jounce rate
         const jounce_out = [0, 0, 0, 0];
         const djounce_out = [0, 0, 0, 0];
         for (let i = 0; i < 4; i++) {
           const c = this.corners[i];
-          jounce_out[i]  = -zs + c.x * theta - c.y * phi;
+          jounce_out[i]  = -zs + c.x * theta - c.y * phi + steerJack[i];
           djounce_out[i] = -dzs + c.x * q_rate - c.y * p_rate;
         }
 
@@ -1148,9 +1195,21 @@ maxHandwheelRad = 9.4248
           const jounce = jounce_out[i];
           const djounce = djounce_out[i];
 
-          // Road-referenced wheel camber (negative = top of tire tilts toward vehicle centerline)
+          // Instantaneous corner contact-patch coordinates (dynamic track scrub & wheel recession)
+          const scrubTable = c.isFront ? p.trackScrubF : p.trackScrubR;
+          const recessTable = c.isFront ? p.wheelRecessF : p.wheelRecessR;
+          const dy_cp = interp1D(scrubTable, jounce);
+          const dx_wheel = interp1D(recessTable, jounce);
+          const cx_eff = c.x + dx_wheel;
+          const cy_eff = Math.sign(c.y) * (Math.abs(c.y) + dy_cp);
+          const vy_scrub = Math.sign(c.y) * interp1DSlope(scrubTable, jounce) * djounce;
+
+          // Road-referenced wheel camber (roll + jounce camber gain + steer-induced caster/KPI camber)
           const suspCamber = interp1D(c.isFront ? p.camberGainF : p.camberGainR, jounce);
-          const camberRoad = (c.y > 0 ? phi : -phi) + suspCamber;
+          const steerCamber = i === 0
+            ? interp1D(p.steerCamberFL, delta)
+            : (i === 1 ? interp1D(p.steerCamberFR, delta) : 0);
+          const camberRoad = (c.y > 0 ? phi : -phi) + suspCamber + steerCamber;
           camber_out[i] = camberRoad;
 
           const h_rc_i = interp1D(c.isFront ? p.rcTableF : p.rcTableR, jounce);
@@ -1163,8 +1222,8 @@ maxHandwheelRad = 9.4248
             h_pc_r_sum += 0.5 * h_pc_i;
           }
 
-          const vx_c = vx - r * c.y;
-          const vy_c = vy + r * c.x;
+          const vx_c = vx - r * cy_eff;
+          const vy_c = vy + r * cx_eff + vy_scrub;
           const cosD = Math.cos(delta), sinD = Math.sin(delta);
           const vx_w =  vx_c * cosD + vy_c * sinD;
           const vy_w = -vx_c * sinD + vy_c * cosD;
@@ -1181,8 +1240,8 @@ maxHandwheelRad = 9.4248
             : -(Math.sign(c.y) * p.Karb_r * phi) / p.tr;
 
           // Kinematic roll & pitch jacking forces (upward on sprung mass, downward on tire)
-          const F_jack_roll  = -Fy_b * (h_rc_i / c.y);
-          const F_jack_pitch = -Fx_b * (h_pc_i / c.x);
+          const F_jack_roll  = -Fy_b * (h_rc_i / cy_eff);
+          const F_jack_pitch = -Fx_b * (h_pc_i / cx_eff);
           const F_susp_dyn = c.ks * jounce + c.cs * djounce + F_arb;
           const Fz = Math.max(0, Fz_static_grade + F_susp_dyn + F_jack_roll + F_jack_pitch - F_aero_corner);
 
@@ -1208,12 +1267,12 @@ maxHandwheelRad = 9.4248
 
           sumFx += Fx_act;
           sumFy += Fy_act;
-          sumMz += c.x * Fy_act - c.y * Fx_act;
+          sumMz += cx_eff * Fy_act - cy_eff * Fx_act;
 
           const F_vert_sprung = F_susp_dyn + F_jack_roll + F_jack_pitch + F_aero_corner;
           sumFz_susp += F_vert_sprung;
-          sumMx_susp += c.y * F_vert_sprung;
-          sumMy_susp -= c.x * F_vert_sprung;
+          sumMx_susp += cy_eff * F_vert_sprung;
+          sumMy_susp -= cx_eff * F_vert_sprung;
 
           const T_roll_res = Crr * Fz * c.Re * Math.tanh(omegas[i] * 5.0);
           const lowSpeedDamp = 15.0 * Math.exp(-((vx_w / p.V_low) ** 2));
@@ -2195,8 +2254,14 @@ maxHandwheelRad = 9.4248
         const Re_i = vehicle.Re[i];
         const node = wheelNodes[i];
 
+        const jounce_i = latestTelemetry.jounce ? latestTelemetry.jounce[i] : 0;
+        const dy_cp = interp1D(c.isFront ? vehicle.p.trackScrubF : vehicle.p.trackScrubR, jounce_i);
+        const dx_wheel = interp1D(c.isFront ? vehicle.p.wheelRecessF : vehicle.p.wheelRecessR, jounce_i);
+        const cx_eff = c.x + dx_wheel;
+        const cy_eff = Math.sign(c.y) * (Math.abs(c.y) + dy_cp);
+
         // ISO (x, y) -> Three.js local (x, y_height, -y)
-        node.steerPivot.position.set(c.x, Re_i, -c.y);
+        node.steerPivot.position.set(cx_eff, Re_i, -cy_eff);
         node.steerPivot.rotation.order = 'YXZ';
         const camberRoad = latestTelemetry.camber ? latestTelemetry.camber[i] : 0;
         const visualCamberX = c.y > 0 ? camberRoad : -camberRoad;
