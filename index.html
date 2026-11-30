@@ -251,6 +251,7 @@ Cx = 95000
 Cy = 68000
 mu0 = 1.02
 k_mu = 3.5e-5
+Crr = 0.012
 driveType = RWD
 maxTorque = 320
 peakTorqueRPM = 4200
@@ -260,6 +261,11 @@ brakeBiasFront = 0.65
 -0.10, 0.045
  0.00, 0.120
  0.10, 0.160
+
+[PC_HEIGHT_FRONT]
+-0.10, 0.080
+ 0.00, 0.130
+ 0.10, 0.175
 
 [STEER_FL]
 -9.4248, -0.6283
@@ -570,6 +576,7 @@ Cy = 68000        # Cornering stiffness [N/rad]
 mu0 = 1.02        # Nominal peak friction at Fz0 [-]
 Fz0 = 3678        # Nominal vertical tire load [N]
 k_mu = 3.5e-5     # Friction load sensitivity [1/N]
+Crr = 0.012       # Tire rolling resistance coefficient [-]
 V_low = 2.0       # Low-speed slip regularization threshold [m/s]
 
 # Aerodynamics (ISO: positive Cl = lift, negative Cl = downforce)
@@ -614,6 +621,22 @@ downshiftRPMMax = 3200
  0.00, 0.140
  0.05, 0.165
  0.10, 0.190
+
+# CarSim-style Dynamic Pitch Center Height vs. Jounce (Anti-Dive / Anti-Squat)
+# (positive jounce = compression [m], pitch_center_height [m])
+[PC_HEIGHT_FRONT]
+-0.10, 0.080
+-0.05, 0.105
+ 0.00, 0.130
+ 0.05, 0.155
+ 0.10, 0.175
+
+[PC_HEIGHT_REAR]
+-0.10, 0.110
+-0.05, 0.135
+ 0.00, 0.160
+ 0.05, 0.185
+ 0.10, 0.210
 
 # Parallel Steer Lookup Tables: handwheel_rad, roadwheel_rad (15:1 ratio)
 [STEER_FL]
@@ -800,6 +823,8 @@ maxHandwheelRad = 9.4248
       }
       cfg.rcTableF = parseTable(text, 'RC_HEIGHT_FRONT') || [[-0.1, 0.045], [0, 0.12], [0.1, 0.16]];
       cfg.rcTableR = parseTable(text, 'RC_HEIGHT_REAR') || [[-0.1, 0.09], [0, 0.14], [0.1, 0.19]];
+      cfg.pcTableF = parseTable(text, 'PC_HEIGHT_FRONT') || [[-0.1, 0.08], [0, 0.13], [0.1, 0.175]];
+      cfg.pcTableR = parseTable(text, 'PC_HEIGHT_REAR') || [[-0.1, 0.11], [0, 0.16], [0.1, 0.21]];
       cfg.steerTableFL = parseTable(text, 'STEER_FL') || [[-9.4248, -0.6283], [0, 0], [9.4248, 0.6283]];
       cfg.steerTableFR = parseTable(text, 'STEER_FR') || [[-9.4248, -0.6283], [0, 0], [9.4248, 0.6283]];
       return cfg;
@@ -977,9 +1002,16 @@ maxHandwheelRad = 9.4248
         const F_aero_zf = 0.5 * p.rho * p.Af * vx * vx * p.Cl_f;
         const F_aero_zr = 0.5 * p.rho * p.Af * vx * vx * p.Cl_r;
 
-        let sumFx = F_drag, sumFy = 0, sumMz = 0;
+        // Road grade gravity component along vehicle heading (+grade = uphill)
+        const gradeRad = inputs.debug?.gradeRad || 0;
+        const cosGrade = Math.cos(gradeRad);
+        const F_grade = -p.m * p.g * Math.sin(gradeRad);
+        const Crr = p.Crr ?? 0.012;
+
+        let sumFx = F_drag + F_grade, sumFy = 0, sumMz = 0;
         let sumFz_susp = 0, sumMx_susp = 0, sumMy_susp = 0;
         let h_rc_f_sum = 0, h_rc_r_sum = 0;
+        let h_pc_f_sum = 0, h_pc_r_sum = 0;
         const dw = [0, 0, 0, 0];
 
         // Telemetry arrays for all 4 corners
@@ -988,6 +1020,7 @@ maxHandwheelRad = 9.4248
         const djounce_out = [0, 0, 0, 0];
         const F_susp_out = [0, 0, 0, 0];
         const F_jack_out = [0, 0, 0, 0];
+        const F_pitch_jack_out = [0, 0, 0, 0];
         const sx_out = [0, 0, 0, 0];
         const alpha_out = [0, 0, 0, 0];
         const Fx_tire_out = [0, 0, 0, 0];
@@ -1007,8 +1040,14 @@ maxHandwheelRad = 9.4248
           djounce_out[i] = djounce;
 
           const h_rc_i = interp1D(c.isFront ? p.rcTableF : p.rcTableR, jounce);
-          if (c.isFront) h_rc_f_sum += 0.5 * h_rc_i;
-          else           h_rc_r_sum += 0.5 * h_rc_i;
+          const h_pc_i = interp1D(c.isFront ? p.pcTableF : p.pcTableR, jounce);
+          if (c.isFront) {
+            h_rc_f_sum += 0.5 * h_rc_i;
+            h_pc_f_sum += 0.5 * h_pc_i;
+          } else {
+            h_rc_r_sum += 0.5 * h_rc_i;
+            h_pc_r_sum += 0.5 * h_pc_i;
+          }
 
           const vx_c = vx - r * c.y;
           const vy_c = vy + r * c.x;
@@ -1017,21 +1056,26 @@ maxHandwheelRad = 9.4248
           const vy_w = -vx_c * sinD + vy_c * cosD;
 
           const F_aero_corner = 0.5 * (c.isFront ? F_aero_zf : F_aero_zr);
-          const Fz_est = Math.max(0, this.Fz_static[i] - F_aero_corner);
+          const Fz_static_grade = this.Fz_static[i] * cosGrade;
+          const Fz_est = Math.max(0, Fz_static_grade - F_aero_corner);
           const { Fx: Ftx, Fy: Fty } = this.brushTire(vx_w, vy_w, omegas[i], Fz_est, c.Re);
+          const Fx_b = Ftx * cosD - Fty * sinD;
           const Fy_b = Ftx * sinD + Fty * cosD;
 
           const F_arb = c.isFront
             ? -(Math.sign(c.y) * p.Karb_f * phi) / p.tf
             : -(Math.sign(c.y) * p.Karb_r * phi) / p.tr;
 
-          const F_jack_i = -Fy_b * (h_rc_i / c.y);
+          // Kinematic roll & pitch jacking forces (upward on sprung mass, downward on tire)
+          const F_jack_roll  = -Fy_b * (h_rc_i / c.y);
+          const F_jack_pitch = -Fx_b * (h_pc_i / c.x);
           const F_susp_dyn = c.ks * jounce + c.cs * djounce + F_arb;
-          const Fz = Math.max(0, this.Fz_static[i] + F_susp_dyn - F_jack_i - F_aero_corner);
+          const Fz = Math.max(0, Fz_static_grade + F_susp_dyn + F_jack_roll + F_jack_pitch - F_aero_corner);
 
           Fz_out[i] = Fz;
           F_susp_out[i] = F_susp_dyn;
-          F_jack_out[i] = F_jack_i;
+          F_jack_out[i] = F_jack_roll;
+          F_pitch_jack_out[i] = F_jack_pitch;
 
           const tireRes = this.brushTire(vx_w, vy_w, omegas[i], Fz, c.Re);
           const Ftx_act = tireRes.Fx;
@@ -1052,13 +1096,14 @@ maxHandwheelRad = 9.4248
           sumFy += Fy_act;
           sumMz += c.x * Fy_act - c.y * Fx_act;
 
-          const F_vert_sprung = F_susp_dyn + F_jack_i + F_aero_corner;
+          const F_vert_sprung = F_susp_dyn + F_jack_roll + F_jack_pitch + F_aero_corner;
           sumFz_susp += F_vert_sprung;
           sumMx_susp += c.y * F_vert_sprung;
           sumMy_susp -= c.x * F_vert_sprung;
 
+          const T_roll_res = Crr * Fz * c.Re * Math.tanh(omegas[i] * 5.0);
           const lowSpeedDamp = 15.0 * Math.exp(-((vx_w / p.V_low) ** 2));
-          const T_net = T_drive[i] - T_brake[i] * Math.tanh(omegas[i] * 5.0) - Ftx_act * c.Re - lowSpeedDamp * omegas[i];
+          const T_net = T_drive[i] - T_brake[i] * Math.tanh(omegas[i] * 5.0) - T_roll_res - Ftx_act * c.Re - lowSpeedDamp * omegas[i];
           dw[i] = T_net / p.Iw;
         }
 
@@ -1070,11 +1115,13 @@ maxHandwheelRad = 9.4248
         const dr = sumMz / p.Izz;
 
         const h_rc_eff = (p.b / this.L) * h_rc_f_sum + (p.a / this.L) * h_rc_r_sum;
+        const h_pc_eff = (p.b / this.L) * h_pc_f_sum + (p.a / this.L) * h_pc_r_sum;
         const h_arm = p.h_cg - h_rc_eff;
+        const h_pitch_arm = p.h_cg - h_pc_eff;
 
         const ddzs = sumFz_susp / p.ms;
         const dp = (sumMx_susp + p.ms * ay * h_arm + p.ms * p.g * h_arm * Math.sin(phi)) / p.Ixx;
-        const dq = (sumMy_susp - p.ms * ax * p.h_cg + F_drag * p.h_aero + p.ms * p.g * p.h_cg * Math.sin(theta)) / p.Iyy;
+        const dq = (sumMy_susp - p.ms * ax * h_pitch_arm + F_drag * p.h_aero + p.ms * p.g * h_pitch_arm * Math.sin(theta)) / p.Iyy;
 
         const dX = vx * Math.cos(psi) - vy * Math.sin(psi);
         const dY = vx * Math.sin(psi) + vy * Math.cos(psi);
@@ -1089,6 +1136,7 @@ maxHandwheelRad = 9.4248
             djounce: djounce_out,
             F_susp: F_susp_out,
             F_jack: F_jack_out,
+            F_pitch_jack: F_pitch_jack_out,
             sx: sx_out,
             alpha: alpha_out,
             Fx_tire: Fx_tire_out,
@@ -1098,7 +1146,9 @@ maxHandwheelRad = 9.4248
             sat: sat_out,
             isSliding: sliding_out,
             h_rc_eff,
+            h_pc_eff,
             F_drag,
+            F_grade,
             gear: this.currentGear,
             rpm: this.engineRPM,
             deltas
@@ -1225,6 +1275,7 @@ maxHandwheelRad = 9.4248
         let bestStation = this.road[0]?.s ?? 0;
         let bestLatError = 0;
         let bestZ = 0;
+        let bestGradeRad = 0;
 
         for (let i = 0; i < this.road.length - 1; i++) {
           const p0 = this.road[i];
@@ -1248,14 +1299,15 @@ maxHandwheelRad = 9.4248
             bestZ = p0.Z + t * (p1.Z - p0.Z);
             const segLen = Math.sqrt(segLenSq);
             bestLatError = (-dy * errX + dx * errY) / segLen;
+            bestGradeRad = Math.atan2(p1.Z - p0.Z, segLen);
           }
         }
-        return { station: bestStation, latError: bestLatError, roadZ: bestZ };
+        return { station: bestStation, latError: bestLatError, roadZ: bestZ, gradeRad: bestGradeRad };
       }
 
       update(state, dt) {
         const [X, Y, psi, vx] = state;
-        const { station, latError, roadZ } = this.findCurrentStation(X, Y);
+        const { station, latError, roadZ, gradeRad } = this.findCurrentStation(X, Y);
 
         const Ld = this.cfg.lookaheadMin + this.cfg.lookaheadGain * Math.max(0, vx);
         const targetStation = station + Ld;
@@ -1303,7 +1355,7 @@ maxHandwheelRad = 9.4248
           handwheelRad,
           throttlePct,
           brakePct,
-          debug: { station, latError, roadZ, v_goal: profSpeed.v_goal, targetX, targetY, targetZ: roadPt.Z }
+          debug: { station, latError, roadZ, gradeRad, v_goal: profSpeed.v_goal, targetX, targetY, targetZ: roadPt.Z }
         };
       }
     }
@@ -1419,11 +1471,13 @@ maxHandwheelRad = 9.4248
         engine_rpm: t.rpm,
         F_drag: t.F_drag,
         h_rc_eff: t.h_rc_eff,
+        h_pc_eff: t.h_pc_eff,
         // Suspension (4 corners)
         jounce: [...t.jounce],
         djounce: [...t.djounce],
         F_susp: [...t.F_susp],
         F_jack: [...t.F_jack],
+        F_pitch_jack: [...t.F_pitch_jack],
         // Tires (4 corners)
         omega: [w0, w1, w2, w3],
         sx: [...t.sx],
@@ -2434,7 +2488,7 @@ maxHandwheelRad = 9.4248
         'vx_mps', 'vy_mps', 'vz_mps', 'p_radps', 'q_radps', 'r_radps',
         'ax_mps2', 'ay_mps2', 'az_mps2', 'dp_radps2', 'dq_radps2', 'dr_radps2',
         'handwheel_rad', 'delta_FL_rad', 'delta_FR_rad', 'throttle_pct', 'brake_pct',
-        'gear', 'engine_rpm', 'F_drag_N', 'h_rc_eff_m'
+        'gear', 'engine_rpm', 'F_drag_N', 'h_rc_eff_m', 'h_pc_eff_m'
       ].join(',');
 
       const rows = telemetryLog.map(d => [
@@ -2446,7 +2500,29 @@ maxHandwheelRad = 9.4248
         d.dp.toFixed(5), d.dq.toFixed(5), d.dr.toFixed(5),
         d.handwheel_rad.toFixed(5), d.delta_FL.toFixed(5), d.delta_FR.toFixed(5),
         d.throttle_pct.toFixed(2), d.brake_pct.toFixed(2),
-        d.gear, d.engine_rpm.toFixed(1), d.F_drag.toFixed(2), d.h_rc_eff.toFixed(4)
+        d.gear, d.engine_rpm.toFixed(1), d.F_drag.toFixed(2), d.h_rc_eff.toFixed(4), d.h_pc_eff.toFixed(4)
+      ].join(','));
+
+      return [header, ...rows].join('\n');
+    }
+
+    function buildSuspensionCSV() {
+      const header = [
+        'time_s', 'station_m',
+        'jounce_FL_m', 'jounce_FR_m', 'jounce_RL_m', 'jounce_RR_m',
+        'jounce_vel_FL_mps', 'jounce_vel_FR_mps', 'jounce_vel_RL_mps', 'jounce_vel_RR_mps',
+        'F_susp_dyn_FL_N', 'F_susp_dyn_FR_N', 'F_susp_dyn_RL_N', 'F_susp_dyn_RR_N',
+        'F_jack_FL_N', 'F_jack_FR_N', 'F_jack_RL_N', 'F_jack_RR_N',
+        'F_pitch_jack_FL_N', 'F_pitch_jack_FR_N', 'F_pitch_jack_RL_N', 'F_pitch_jack_RR_N'
+      ].join(',');
+
+      const rows = telemetryLog.map(d => [
+        d.time.toFixed(4), d.station.toFixed(3),
+        ...d.jounce.map(v => v.toFixed(5)),
+        ...d.djounce.map(v => v.toFixed(5)),
+        ...d.F_susp.map(v => v.toFixed(2)),
+        ...d.F_jack.map(v => v.toFixed(2)),
+        ...d.F_pitch_jack.map(v => v.toFixed(2))
       ].join(','));
 
       return [header, ...rows].join('\n');
