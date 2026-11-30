@@ -371,6 +371,14 @@ kiSpeed = 4.0
 
       <!-- Custom 3D Mesh Uploaders -->
       <div class="border-t border-slate-700/70 pt-2">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <label for="select-body-style" class="text-[11px] font-medium text-slate-300 shrink-0">Body Style</label>
+          <select id="select-body-style" class="w-36 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-sky-500">
+            <option value="sedan" selected>Passenger Sedan</option>
+            <option value="spaceframe">Open-Wheel Spaceframe</option>
+          </select>
+        </div>
+
         <h3 class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Custom 3D Meshes (Optional)</h3>
         <div class="grid grid-cols-2 gap-1.5">
           <div class="tooltip-wrapper">
@@ -1812,6 +1820,159 @@ maxHandwheelRad = 9.4248
     let customBodyMesh = null;
     let customWheelGeometry = null;
     let tailLightMat = null;
+    let bodyStyleMode = 'sedan';
+
+    function addTubeBetween3D(parent, pA, pB, radius, colorHex) {
+      const dir = new THREE.Vector3().subVectors(pB, pA);
+      const len = dir.length();
+      if (len < 1e-4) return;
+      const geo = new THREE.CylinderGeometry(radius, radius, len, 10);
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.45, roughness: 0.35 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.addVectors(pA, pB).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      mesh.castShadow = true;
+      parent.add(mesh);
+    }
+
+    function buildSpaceframeBodyMesh(p) {
+      const group = new THREE.Group();
+      const L = p.a + p.b;
+      const hcg = p.h_cg;
+      const ReMean = Array.isArray(p.Re) ? p.Re[0] : p.Re;
+
+      // Scale longitudinal, lateral, and vertical proportions to match active vehicle config
+      const xMainHoop  = -0.14 * L;
+      const xDashHoop  =  0.34 * L;
+      const xFrontBulk =  p.a + 0.12 * L;
+      const xRearBulk  = -p.b - 0.11 * L;
+
+      const yCockpit   = Math.min(0.32, p.tf * 0.22);
+      const yDash      = Math.min(0.28, p.tf * 0.19);
+      const yFrontBay  = Math.min(0.24, p.tf * 0.17);
+      const yRearBay   = Math.min(0.23, p.tr * 0.17);
+
+      // Local heights relative to CG (y=0 in chassisGroup is at h_cg above ground)
+      const zGround    = -hcg;
+      const zFloor     = zGround + Math.max(0.06, 0.38 * hcg);
+      const zMid       = zGround + Math.max(0.24, 1.25 * hcg);
+      const zDashTop   = zGround + Math.max(0.42, 1.88 * hcg);
+      const zMainMid   = zGround + Math.max(0.48, 2.15 * hcg);
+      const zMainTop   = zGround + Math.max(0.68, 2.92 * hcg);
+      const zFrontBot  = zGround + Math.max(0.09, 0.48 * hcg);
+      const zFrontTop  = zGround + Math.max(0.26, 1.15 * hcg);
+      const zRearBot   = zGround + Math.max(0.10, 0.50 * hcg);
+      const zRearTop   = zGround + Math.max(0.28, 1.20 * hcg);
+
+      const frameColor = 0x94a3b8;
+      const hoopColor  = 0xe2e8f0;
+      const rMain      = Math.max(0.012, 0.010 * L);
+      const rBrace     = Math.max(0.009, 0.007 * L);
+      const rHoop      = Math.max(0.015, 0.012 * L);
+
+      // Helper: ISO (x, y_left, z_up) -> Three.js local (x, z_up, -y_left)
+      const pt = (x, y, z) => new THREE.Vector3(x, z, -y);
+      const addSymTube = (x1, y1, z1, x2, y2, z2, r = rMain, col = frameColor) => {
+        addTubeBetween3D(group, pt(x1, y1, z1), pt(x2, y2, z2), r, col);
+        if (Math.abs(y1) > 1e-4 || Math.abs(y2) > 1e-4) {
+          addTubeBetween3D(group, pt(x1, -y1, z1), pt(x2, -y2, z2), r, col);
+        }
+      };
+
+      // 1. Main Roll Hoop + Diagonal & Harness Cross-Braces
+      addSymTube(xMainHoop, yCockpit, zFloor, xMainHoop, yCockpit * 0.92, zMainMid, rHoop, hoopColor);
+      addSymTube(xMainHoop, yCockpit * 0.92, zMainMid, xMainHoop - 0.02 * L, yCockpit * 0.62, zMainTop, rHoop, hoopColor);
+      addTubeBetween3D(group, pt(xMainHoop - 0.02 * L, yCockpit * 0.62, zMainTop), pt(xMainHoop - 0.02 * L, -yCockpit * 0.62, zMainTop), rHoop, hoopColor);
+      addTubeBetween3D(group, pt(xMainHoop, yCockpit * 0.92, zMainMid * 0.9), pt(xMainHoop, -yCockpit * 0.92, zMainMid * 0.9), rBrace, hoopColor);
+      addTubeBetween3D(group, pt(xMainHoop, yCockpit, zFloor), pt(xMainHoop, -yCockpit, zFloor), rMain, frameColor);
+      addTubeBetween3D(group, pt(xMainHoop, yCockpit, zFloor), pt(xMainHoop, -yCockpit * 0.92, zMainMid * 0.9), rBrace, frameColor);
+
+      // 2. Front Dash Hoop
+      addSymTube(xDashHoop, yDash, zFloor, xDashHoop, yDash * 0.90, zDashTop, rHoop * 0.9, hoopColor);
+      addTubeBetween3D(group, pt(xDashHoop, yDash * 0.90, zDashTop), pt(xDashHoop, -yDash * 0.90, zDashTop), rHoop * 0.9, hoopColor);
+      addTubeBetween3D(group, pt(xDashHoop, yDash, zFloor), pt(xDashHoop, -yDash, zFloor), rMain, frameColor);
+
+      // 3. Cockpit Side Rails, Floor X-Bracing & Side Impact Triangulation
+      addSymTube(xMainHoop, yCockpit, zFloor, xDashHoop, yDash, zFloor, rMain, frameColor);
+      addSymTube(xMainHoop, yCockpit * 0.96, zMid, xDashHoop, yDash * 0.94, zMid, rMain, frameColor);
+      addSymTube(xMainHoop, yCockpit, zFloor, xDashHoop, yDash * 0.94, zMid, rBrace, frameColor);
+      addSymTube(xMainHoop, yCockpit * 0.96, zMid, xDashHoop, yDash, zFloor, rBrace, frameColor);
+      addTubeBetween3D(group, pt(xMainHoop, yCockpit, zFloor), pt(xDashHoop, -yDash, zFloor), rBrace, frameColor);
+      addTubeBetween3D(group, pt(xMainHoop, -yCockpit, zFloor), pt(xDashHoop, yDash, zFloor), rBrace, frameColor);
+
+      // 4. Front Bulkhead Bay & Triangulation
+      addSymTube(xDashHoop, yDash, zFloor, xFrontBulk, yFrontBay, zFrontBot, rMain, frameColor);
+      addSymTube(xDashHoop, yDash * 0.90, zDashTop, xFrontBulk, yFrontBay, zFrontTop, rMain, frameColor);
+      addSymTube(xFrontBulk, yFrontBay, zFrontBot, xFrontBulk, yFrontBay, zFrontTop, rMain, frameColor);
+      addTubeBetween3D(group, pt(xFrontBulk, yFrontBay, zFrontBot), pt(xFrontBulk, -yFrontBay, zFrontBot), rMain, frameColor);
+      addTubeBetween3D(group, pt(xFrontBulk, yFrontBay, zFrontTop), pt(xFrontBulk, -yFrontBay, zFrontTop), rMain, frameColor);
+      addSymTube(xDashHoop, yDash, zFloor, xFrontBulk, yFrontBay, zFrontTop, rBrace, frameColor);
+      addSymTube(xDashHoop, yDash * 0.90, zDashTop, xFrontBulk, yFrontBay, zFrontBot, rBrace, frameColor);
+      addTubeBetween3D(group, pt(xFrontBulk, yFrontBay, zFrontBot), pt(xFrontBulk, -yFrontBay, zFrontTop), rBrace, frameColor);
+
+      // 5. Rear Engine/Suspension Bay & Main Hoop Rear Stays
+      addSymTube(xMainHoop, yCockpit, zFloor, xRearBulk, yRearBay, zRearBot, rMain, frameColor);
+      addSymTube(xMainHoop, yCockpit * 0.92, zMainMid, xRearBulk, yRearBay, zRearTop, rMain, frameColor);
+      addSymTube(xRearBulk, yRearBay, zRearBot, xRearBulk, yRearBay, zRearTop, rMain, frameColor);
+      addTubeBetween3D(group, pt(xRearBulk, yRearBay, zRearBot), pt(xRearBulk, -yRearBay, zRearBot), rMain, frameColor);
+      addTubeBetween3D(group, pt(xRearBulk, yRearBay, zRearTop), pt(xRearBulk, -yRearBay, zRearTop), rMain, frameColor);
+      addSymTube(xMainHoop, yCockpit * 0.92, zMainMid, xRearBulk, yRearBay, zRearBot, rBrace, frameColor);
+      addSymTube(xMainHoop, yCockpit, zFloor, xRearBulk, yRearBay, zRearTop, rBrace, frameColor);
+      addTubeBetween3D(group, pt(xRearBulk, yRearBay, zRearBot), pt(xRearBulk, -yRearBay, zRearTop), rBrace, frameColor);
+
+      // 6. Lightweight Open-Wheel Aero Wings, Floor Belly Pan & FIA Rain/Brake Light
+      const carbonMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4, metalness: 0.3 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3, metalness: 0.5 });
+
+      // Undertray floor panel
+      const bellyLen = (xFrontBulk - xRearBulk) * 0.94;
+      const bellyGeo = new THREE.BoxGeometry(bellyLen, 0.015, yCockpit * 1.9);
+      const bellyMesh = new THREE.Mesh(bellyGeo, carbonMat);
+      bellyMesh.position.set(0.5 * (xFrontBulk + xRearBulk), zFloor - 0.008, 0);
+      bellyMesh.castShadow = true;
+      bellyMesh.receiveShadow = true;
+      group.add(bellyMesh);
+
+      // Front Wing Element & Endplates
+      const frontWingSpan = Math.min(p.tf * 0.95, p.tf - 0.16);
+      const frontWing = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.025, frontWingSpan), accentMat);
+      frontWing.position.set(xFrontBulk + 0.14, zGround + Math.max(0.08, 0.35 * ReMean), 0);
+      frontWing.castShadow = true;
+      group.add(frontWing);
+
+      const fEndplateGeo = new THREE.BoxGeometry(0.28, 0.14, 0.015);
+      const fEndL = new THREE.Mesh(fEndplateGeo, carbonMat);
+      fEndL.position.set(xFrontBulk + 0.14, frontWing.position.y + 0.04, -frontWingSpan * 0.5);
+      const fEndR = fEndL.clone();
+      fEndR.position.z = frontWingSpan * 0.5;
+      group.add(fEndL, fEndR);
+
+      // Rear Wing Element, Endplates & Swan-Neck Struts
+      const rearWingSpan = Math.min(p.tr * 0.88, p.tr - 0.22);
+      const rearWingY = zMainTop - 0.04;
+      const rearWingX = xRearBulk - 0.08;
+      const rearWing = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.03, rearWingSpan), accentMat);
+      rearWing.position.set(rearWingX, rearWingY, 0);
+      rearWing.castShadow = true;
+      group.add(rearWing);
+
+      const rEndplateGeo = new THREE.BoxGeometry(0.34, 0.22, 0.015);
+      const rEndL = new THREE.Mesh(rEndplateGeo, carbonMat);
+      rEndL.position.set(rearWingX, rearWingY - 0.02, -rearWingSpan * 0.5);
+      const rEndR = rEndL.clone();
+      rEndR.position.z = rearWingSpan * 0.5;
+      group.add(rEndL, rEndR);
+
+      addSymTube(xRearBulk, yRearBay * 0.85, zRearTop, rearWingX, yRearBay * 0.85, rearWingY, rBrace, carbonMat.color);
+
+      // Center FIA Rear Brake / Rain Light
+      tailLightMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, emissive: 0xdc2626, emissiveIntensity: 0.25 });
+      const rainLight = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 0.09), tailLightMat);
+      rainLight.position.set(xRearBulk - 0.02, 0.5 * (zRearBot + zRearTop), 0);
+      group.add(rainLight);
+
+      return group;
+    }
 
     function buildDefaultBodyMesh(L, track) {
       const group = new THREE.Group();
@@ -1921,6 +2082,8 @@ maxHandwheelRad = 9.4248
 
       if (customBodyMesh) {
         chassisGroup.add(customBodyMesh);
+      } else if (bodyStyleMode === 'spaceframe') {
+        chassisGroup.add(buildSpaceframeBodyMesh(p));
       } else {
         chassisGroup.add(buildDefaultBodyMesh(p.a + p.b, Math.max(p.tf, p.tr)));
       }
@@ -2315,6 +2478,14 @@ maxHandwheelRad = 9.4248
 
     document.getElementById('select-camera').addEventListener('change', (e) => {
       cameraMode = e.target.value;
+    });
+
+    document.getElementById('select-body-style').addEventListener('change', (e) => {
+      bodyStyleMode = e.target.value;
+      customBodyMesh = null;
+      document.getElementById('filename-body-mesh').textContent = '.obj / .stl';
+      rebuildVehicleDimensions();
+      showToast(`Switched vehicle body style to ${bodyStyleMode === 'spaceframe' ? 'Open-Wheel Spaceframe' : 'Passenger Sedan'}`);
     });
 
     document.getElementById('btn-toggle-drawer').addEventListener('click', () => {
