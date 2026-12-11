@@ -52,7 +52,7 @@
       left: 0;
       top: calc(100% + 6px);
       width: 100%;
-      min-width: 240px;
+      min-width: 255px;
       background: rgba(9, 13, 24, 0.97);
       border: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 10px;
@@ -124,7 +124,7 @@
   <div id="canvas-container"></div>
 
   <!-- Left Docked Primary Simulation Controls Panel (Movable, Resizable WxH & Collapsible) -->
-  <section id="panel-controls" style="top: 16px; left: 16px; width: 256px;" class="fixed glass-panel rounded-2xl z-20 flex flex-col resizable-panel">
+  <section id="panel-controls" style="top: 16px; left: 16px; width: 268px;" class="fixed glass-panel rounded-2xl z-20 flex flex-col resizable-panel">
     <!-- Draggable & Collapsible Header -->
     <div data-drag-target="panel-controls" class="drag-handle px-3 py-2 bg-slate-900/80 border-b border-slate-700/70 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-1.5 min-w-0">
@@ -150,10 +150,20 @@
         </button>
       </div>
 
+      <!-- Unified Vehicle Preset Selector (Updates 3D Body + Parameters + Hover Preview + Sample Download) -->
+      <div class="flex items-center justify-between gap-2">
+        <label for="select-vehicle-preset" class="text-[11px] font-medium text-slate-300 shrink-0">Vehicle Preset</label>
+        <select id="select-vehicle-preset" class="w-36 bg-slate-900 border border-sky-500/50 rounded-lg px-2 py-1 text-[11px] font-medium text-sky-200 focus:outline-none focus:border-sky-400">
+          <option value="sedan" selected>Passenger Sedan</option>
+          <option value="spaceframe">FSAE Spaceframe</option>
+          <option value="golfcart">Gas Golf Cart</option>
+        </select>
+      </div>
+
       <!-- Render Speed Selector -->
       <div class="flex items-center justify-between gap-2">
         <label for="select-speed" class="text-[11px] font-medium text-slate-300 shrink-0">Render Speed</label>
-        <select id="select-speed" class="w-32 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-sky-500">
+        <select id="select-speed" class="w-36 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-sky-500">
           <option value="0.25">0.25x Slow-Mo</option>
           <option value="0.5">0.5x Slow-Mo</option>
           <option value="1.0" selected>1.0x Real-Time</option>
@@ -166,7 +176,7 @@
       <!-- Camera Mode Selector -->
       <div class="flex items-center justify-between gap-2">
         <label for="select-camera" class="text-[11px] font-medium text-slate-300 shrink-0">Camera View</label>
-        <select id="select-camera" class="w-32 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-sky-500">
+        <select id="select-camera" class="w-36 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-sky-500">
           <option value="chase" selected>GTA Chase</option>
           <option value="hood">Driver Hood</option>
           <option value="top">Top-Down</option>
@@ -217,11 +227,11 @@
       <div>
         <h4 class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1.5">1. What Effects Are Captured in This Simulator</h4>
         <ul class="space-y-1.5 text-[11px] text-slate-300 list-disc pl-4">
-          <li><strong class="text-white">10-DOF Vehicle Dynamics (500 Hz RK4):</strong> Nonlinear 6-DOF sprung-mass motion (longitudinal, lateral, heave, roll, pitch, yaw) coupled with 4 independent wheel-spin degrees of freedom in ISO 8855 coordinates (<span class="mono text-sky-300">+X</span> forward, <span class="mono text-sky-300">+Y</span> left, <span class="mono text-sky-300">+Z</span> up).</li>
+          <li><strong class="text-white">10-DOF Vehicle Dynamics + Flywheel State (500 Hz RK4):</strong> Nonlinear 6-DOF sprung-mass motion (longitudinal, lateral, heave, roll, pitch, yaw) coupled with 4 independent wheel-spin degrees of freedom and dynamic engine flywheel angular velocity (&omega;<sub>e</sub>) in ISO 8855 coordinates (<span class="mono text-sky-300">+X</span> forward, <span class="mono text-sky-300">+Y</span> left, <span class="mono text-sky-300">+Z</span> up).</li>
           <li><strong class="text-white">Kinematic Roll &amp; Pitch Centers:</strong> Jounce-dependent lookup tables (<span class="mono text-amber-300">[RC_HEIGHT_*]</span>, <span class="mono text-amber-300">[PC_HEIGHT_*]</span>) compute instantaneous jacking forces, accurately splitting weight transfer between elastic suspension deflection and kinematic anti-roll, anti-dive, and anti-squat geometry.</li>
           <li><strong class="text-white">3D Suspension &amp; Steering Kinematics Lookup Tables:</strong> Jounce-, roll-, and steer-dependent lookup tables capture <strong class="text-slate-100">bump steer</strong> (<span class="mono text-amber-300">[BUMP_STEER_*]</span>), <strong class="text-slate-100">roll steer</strong> (<span class="mono text-amber-300">[ROLL_STEER_*]</span>), <strong class="text-slate-100">camber gain &amp; steer camber</strong> (<span class="mono text-amber-300">[CAMBER_GAIN_*]</span>, <span class="mono text-amber-300">[STEER_CAMBER_*]</span>), <strong class="text-slate-100">kingpin weight jacking</strong> (<span class="mono text-amber-300">[STEER_JACK_*]</span>), <strong class="text-slate-100">dynamic track scrub</strong> (<span class="mono text-amber-300">[TRACK_SCRUB_*]</span>), and <strong class="text-slate-100">wheel recession</strong> (<span class="mono text-amber-300">[WHEEL_RECESSION_*]</span>).</li>
           <li><strong class="text-white">Combined-Slip Brush Tire Model:</strong> Nonlinear combined longitudinal and lateral tire forces with load-sensitive peak friction &mu;(F<sub>z</sub>), camber thrust (C<sub>&gamma;</sub>), friction circle saturation during combined tractive and cornering behavior, and inside-wheel unloading.</li>
-          <li><strong class="text-white">Longitudinal &amp; Powertrain Equilibrium:</strong> Aerodynamic drag and axle lift/downforce, tire rolling resistance (C<sub>rr</sub>), road grade gravity components, front/rear brake bias, FWD/RWD/AWD torque splits, and a 6-speed automatic gearbox with a quadratic engine torque curve.</li>
+          <li><strong class="text-white">Friction, Centrifugal &amp; Direct Clutch Powertrain:</strong> Hyperbolic-tangent clutch coupling between flywheel inertia (I<sub>e</sub>) and transmission input shaft for standing starts, centrifugal auto-clutch engagement, slip power dissipation, and rev-matched gear shifts.</li>
         </ul>
       </div>
 
@@ -240,7 +250,7 @@
   </div>
 
   <!-- Left Docked Experiment & Model Inputs Panel (Movable, Resizable WxH & Collapsible) -->
-  <aside id="left-drawer" style="top: 294px; left: 16px; width: 256px; height: calc(100vh - 310px);" class="fixed glass-panel rounded-2xl z-20 flex flex-col resizable-panel">
+  <aside id="left-drawer" style="top: 326px; left: 16px; width: 268px; height: calc(100vh - 342px);" class="fixed glass-panel rounded-2xl z-20 flex flex-col resizable-panel">
     <!-- Draggable & Collapsible Header -->
     <div data-drag-target="left-drawer" class="drag-handle px-3 py-2 bg-slate-900/80 border-b border-slate-700/70 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-1.5 min-w-0">
@@ -252,7 +262,7 @@
 
     <div id="left-drawer-body" class="p-3 flex flex-col gap-2.5 flex-1 overflow-y-auto">
 
-      <!-- 1. Vehicle Parameters Upload -->
+      <!-- 1. Vehicle Parameters Upload (With Live Active Parameter Hover Preview) -->
       <div class="tooltip-wrapper">
         <label class="block w-full cursor-pointer rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/60 p-2.5 transition">
           <div class="flex items-center justify-between">
@@ -260,48 +270,16 @@
               <span class="w-2 h-2 rounded-full bg-sky-400"></span>
               Upload Vehicle (.txt)
             </span>
-            <span id="status-vehicle" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400">Default</span>
+            <span id="status-vehicle" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400">Preset</span>
           </div>
-          <div class="text-[10px] text-slate-400 mt-1 truncate" id="filename-vehicle">default_vehicle.txt (RWD 1500kg)</div>
+          <div class="text-[10px] text-slate-400 mt-1 truncate" id="filename-vehicle">default_sedan.txt (RWD 1500kg)</div>
           <input type="file" id="input-vehicle" accept=".txt,.ini,.cfg" class="hidden" />
         </label>
-        <!-- Hover Format Tooltip -->
+        <!-- Dynamic Hover Format & Active Parameters Tooltip -->
         <div class="tooltip-popover">
-          <div class="font-bold text-sky-300 mb-1">Vehicle Parameters Format (.txt)</div>
-          <p class="text-slate-300 mb-1.5">INI-style <code class="text-amber-300">key = value</code> pairs plus lookup sections. Comments start with <code class="text-amber-300">#</code>.</p>
-          <pre class="bg-slate-950 p-2 rounded text-[10px] mono text-slate-300 overflow-x-auto">m = 1500
-ms = 1320
-Ixx = 550
-Iyy = 2400
-Izz = 2600
-a = 1.15
-b = 1.55
-tf = 1.56
-tr = 1.56
-h_cg = 0.52
-Re = 0.31
-ks_f = 28000
-cs_f = 2400
-Karb_f = 18000
-Cx = 95000
-Cy = 68000
-Cgamma = 6500
-mu0 = 1.02
-k_mu = 3.5e-5
-Crr = 0.012
-driveType = RWD
-
-[RC_HEIGHT_FRONT] # jounce [m], h_rc [m]
-[PC_HEIGHT_FRONT] # jounce [m], h_pc [m]
-[BUMP_STEER_FRONT] # jounce [m], toe_in [rad]
-[ROLL_STEER_FRONT] # roll_phi [rad], steer [rad]
-[CAMBER_GAIN_FRONT] # jounce [m], d_camber [rad]
-[STEER_FL] # handwheel [rad], roadwheel [rad]
-# Optional 3D Kinematics Tables (auto-exported by Workbench):
-[STEER_CAMBER_FL] # roadwheel [rad], d_camber [rad]
-[STEER_JACK_FL] # roadwheel [rad], dz_wheel [m]
-[TRACK_SCRUB_FRONT] # jounce [m], dy_cp [m]
-[WHEEL_RECESSION_FRONT] # jounce [m], dx_wheel [m]</pre>
+          <div id="tooltip-vehicle-title" class="font-bold text-sky-300 mb-1">Active Vehicle Parameters: Passenger Sedan</div>
+          <p class="text-slate-300 mb-1.5">INI-style <code class="text-amber-300">key = value</code> pairs plus lookup sections. Legacy files without clutch parameters automatically use backwards-compatible defaults.</p>
+          <pre id="tooltip-vehicle-preview" class="bg-slate-950 p-2 rounded text-[10px] mono text-slate-300 overflow-x-auto"></pre>
         </div>
       </div>
 
@@ -326,9 +304,7 @@ driveType = RWD
 0.0,    0.00,   0.00, 0.0
 25.0,  25.00,   0.00, 0.0
 50.0,  50.00,   0.00, 0.0
-75.0,  75.00,   0.00, 0.0
-100.0, 100.00,  0.00, 0.0
-125.0, 124.74,  3.11, 0.0</pre>
+75.0,  75.00,   0.00, 0.0</pre>
         </div>
       </div>
 
@@ -342,13 +318,13 @@ driveType = RWD
             </span>
             <span id="status-driver" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400">Default</span>
           </div>
-          <div class="text-[10px] text-slate-400 mt-1 truncate" id="filename-driver">default_driver.txt (Aggressive)</div>
+          <div class="text-[10px] text-slate-400 mt-1 truncate" id="filename-driver">default_driver.txt (Standing Start)</div>
           <input type="file" id="input-driver" accept=".txt,.ini,.csv" class="hidden" />
         </label>
         <!-- Hover Format Tooltip -->
         <div class="tooltip-popover">
           <div class="font-bold text-emerald-300 mb-1">Driver Gains & Speed Profile (.txt)</div>
-          <p class="text-slate-300 mb-1.5">Optional Pure Pursuit / PI gains at top, followed by <code class="text-emerald-300">[SPEED_PROFILE]</code> (or raw 3-column table). Positive <code class="text-emerald-300">goal_lateral_offset</code> shifts left (+Y):</p>
+          <p class="text-slate-300 mb-1.5">Optional Pure Pursuit / PI gains at top, followed by <code class="text-emerald-300">[SPEED_PROFILE]</code>:</p>
           <pre class="bg-slate-950 p-2 rounded text-[10px] mono text-slate-300 overflow-x-auto">lookaheadMin = 5.5
 lookaheadGain = 0.38
 kpSteer = 1.05
@@ -358,32 +334,39 @@ kiSpeed = 4.0
 
 [SPEED_PROFILE]
 # station [m], goal_speed [m/s], offset [m]
-0.0,   20.0,  0.0
-55.0,  24.0,  0.0
-72.0,  24.0,  3.5
-98.0,  24.0,  3.5
-115.0, 24.0,  0.0</pre>
+0.0,   14.0,  0.0
+42.0,  24.0,  0.0</pre>
         </div>
       </div>
 
-      <!-- Download Sample Input Templates -->
-      <button id="btn-download-samples" class="w-full py-1.5 px-2.5 rounded-xl bg-slate-800/60 hover:bg-slate-700/80 border border-slate-600/50 text-[11px] font-medium text-sky-300 flex items-center justify-center gap-1.5 transition">
+      <!-- Download Active Input Templates -->
+      <button id="btn-download-samples" class="w-full py-1.5 px-2.5 rounded-xl bg-slate-800/60 hover:bg-slate-700/80 border border-slate-600/50 text-[11px] font-medium text-sky-300 flex items-center justify-center gap-1.5 transition" title="Download currently active vehicle, road, and driver .txt files">
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
         </svg>
-        <span>Download Sample Inputs (.txt)</span>
+        <span id="label-download-samples">Download Sample (default_sedan.txt)</span>
       </button>
+
+      <!-- Clutch & Launch Lab Controls -->
+      <div class="border-t border-slate-700/70 pt-2 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="select-clutch-mode" class="text-[11px] font-medium text-slate-300 shrink-0">Clutch Control</label>
+          <select id="select-clutch-mode" class="w-36 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-sky-500">
+            <option value="auto" selected>Auto / Centrifugal</option>
+            <option value="manual">Manual Pedal</option>
+          </select>
+        </div>
+        <div id="manual-clutch-box" class="hidden bg-slate-900/80 p-2 rounded-lg border border-slate-700/80 space-y-1">
+          <div class="flex justify-between text-[10px] mono">
+            <span class="text-slate-400">Clutch Pedal (0=Engaged):</span>
+            <span id="val-manual-clutch" class="text-amber-300 font-bold">0%</span>
+          </div>
+          <input type="range" id="slider-manual-clutch" min="0" max="100" value="0" step="1" class="w-full accent-amber-500" />
+        </div>
+      </div>
 
       <!-- Custom 3D Mesh Uploaders -->
       <div class="border-t border-slate-700/70 pt-2">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <label for="select-body-style" class="text-[11px] font-medium text-slate-300 shrink-0">Body Style</label>
-          <select id="select-body-style" class="w-36 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-sky-500">
-            <option value="sedan" selected>Passenger Sedan</option>
-            <option value="spaceframe">Open-Wheel Spaceframe</option>
-          </select>
-        </div>
-
         <h3 class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Custom 3D Meshes (Optional)</h3>
         <div class="grid grid-cols-2 gap-1.5">
           <div class="tooltip-wrapper">
@@ -436,7 +419,7 @@ kiSpeed = 4.0
       <!-- Active Vehicle Quick Summary -->
       <div class="bg-slate-950/70 rounded-xl p-2 border border-slate-800 text-[10px] mono space-y-0.5">
         <div class="flex justify-between"><span class="text-slate-400">Physics / Driver:</span><span class="text-sky-300">500Hz / 50Hz</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Drivetrain:</span><span id="info-drivetrain" class="text-amber-300">RWD • 6-Spd</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Drivetrain:</span><span id="info-drivetrain" class="text-amber-300">RWD • 6-Spd Clutch</span></div>
         <div class="flex justify-between"><span class="text-slate-400">Track Length:</span><span id="info-track-len" class="text-slate-200">765.0 m</span></div>
       </div>
     </div>
@@ -444,7 +427,7 @@ kiSpeed = 4.0
   </aside>
 
   <!-- Bottom Live Telemetry HUD Bar (Movable & Collapsible) -->
-  <footer id="panel-telemetry" style="bottom: 12px; left: 288px; right: 16px;" class="fixed z-20 glass-panel rounded-2xl overflow-hidden">
+  <footer id="panel-telemetry" style="bottom: 12px; left: 300px; right: 16px;" class="fixed z-20 glass-panel rounded-2xl overflow-hidden">
     <!-- Compact Draggable & Collapsible Strip -->
     <div data-drag-target="panel-telemetry" class="drag-handle px-3 py-1 bg-slate-900/75 border-b border-slate-700/60 flex items-center justify-between">
       <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -454,7 +437,7 @@ kiSpeed = 4.0
       <button type="button" data-collapse-target="panel-telemetry-body" class="w-4 h-4 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold flex items-center justify-center transition" title="Collapse / Expand Telemetry">−</button>
     </div>
 
-    <div id="panel-telemetry-body" class="px-4 py-2 grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-9 gap-3 items-center">
+    <div id="panel-telemetry-body" class="px-4 py-2 grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2.5 items-center">
       <!-- Time & Station -->
       <div>
         <div class="text-[10px] uppercase tracking-wider text-slate-400">Time / Station</div>
@@ -476,6 +459,14 @@ kiSpeed = 4.0
         <div class="text-[10px] uppercase tracking-wider text-slate-400">Gear / Engine</div>
         <div class="text-xs mono font-semibold text-amber-300">
           G<span id="hud-gear">1</span> <span class="text-slate-500">@</span> <span id="hud-rpm">850</span> <span class="text-[10px] text-slate-400">rpm</span>
+        </div>
+      </div>
+
+      <!-- Clutch Lock & Slip Power -->
+      <div>
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Clutch / Slip Pwr</div>
+        <div class="text-xs mono font-semibold text-cyan-300">
+          <span id="hud-clutch-lock">0</span>% <span class="text-slate-500">|</span> <span id="hud-clutch-pwr" class="text-amber-200">0.0</span><span class="text-[10px] text-slate-400">kW</span>
         </div>
       </div>
 
@@ -543,7 +534,7 @@ kiSpeed = 4.0
     Notification
   </div>
 
-  <!-- Export Modal Dialog (Clean replacement for alert/confirm) -->
+  <!-- Export Modal Dialog -->
   <div id="export-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="glass-panel rounded-2xl max-w-md w-full p-5 border border-slate-700 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-700 pb-2.5">
@@ -577,10 +568,10 @@ kiSpeed = 4.0
   <!-- ======================================================================== -->
   <script>
     // ========================================================================
-    // 1. DEFAULT TEXT FILES (Vehicle, Road, Driver/Speed Profile)
+    // 1. DEFAULT VEHICLE PRESET FILES (Sedan, FSAE Spaceframe, Gas Golf Cart)
     // ========================================================================
-    const DEFAULT_VEHICLE_TEXT = `# ============================================================================
-# default_vehicle.txt - ISO 8855 10-DOF Passenger Sedan Configuration
+    const DEFAULT_SEDAN_VEHICLE_TEXT = `# ============================================================================
+# default_sedan.txt - ISO 8855 10-DOF Passenger Sedan Configuration
 # Coordinate System: +X Forward, +Y Left, +Z Up
 # ============================================================================
 
@@ -631,9 +622,14 @@ h_aero = 0.55     # Center of pressure height [m]
 maxBrakeForce = 18000   # Total braking force at 100% pedal [N]
 brakeBiasFront = 0.65   # Front brake bias fraction [0..1]
 
-# Powertrain (6-Speed Automatic + Gillespie Quadratic Torque Curve)
+# Powertrain & Friction Clutch (6-Speed Automatic + Gillespie Quadratic Torque Curve)
 driveType = RWD         # FWD, RWD, or AWD
 awdFrontBias = 0.40     # Front torque split when AWD
+clutchType = friction   # friction, centrifugal, or direct
+Ie = 0.22               # Engine + flywheel rotational inertia [kg*m^2]
+launchRPM = 2000        # Target clutch launch slip speed [rpm]
+clutchLockDeltaRPM = 60 # Smoothing bandwidth for clutch lockup [rpm]
+shiftTime = 0.28        # Clutch modulation window during gear changes [s]
 maxTorque = 320         # Peak engine torque [N*m]
 peakTorqueRPM = 4200    # Engine speed at peak torque [rpm]
 torqueCurveShape = 0.55 # Gillespie quadratic roll-off parameter [-]
@@ -647,7 +643,6 @@ upshiftRPMMax = 6200
 downshiftRPMMin = 1200
 downshiftRPMMax = 3200
 
-# CarSim-style Dynamic Roll Center Height vs. Jounce (positive = compression [m], rc_height [m])
 [RC_HEIGHT_FRONT]
 -0.10, 0.045
 -0.05, 0.085
@@ -662,8 +657,6 @@ downshiftRPMMax = 3200
  0.05, 0.165
  0.10, 0.190
 
-# CarSim-style Dynamic Pitch Center Height vs. Jounce (Anti-Dive / Anti-Squat)
-# (positive jounce = compression [m], pitch_center_height [m])
 [PC_HEIGHT_FRONT]
 -0.10, 0.080
 -0.05, 0.105
@@ -678,7 +671,6 @@ downshiftRPMMax = 3200
  0.05, 0.185
  0.10, 0.210
 
-# Suspension Kinematics: Bump Steer vs. Jounce (jounce [m], toe_in [rad]; + = toe-in)
 [BUMP_STEER_FRONT]
 -0.10,  0.0035
 -0.05,  0.0017
@@ -693,7 +685,6 @@ downshiftRPMMax = 3200
  0.05,  0.0012
  0.10,  0.0025
 
-# Suspension Kinematics: Roll Steer vs. Body Roll Angle (phi [rad], axle_steer [rad])
 [ROLL_STEER_FRONT]
 -0.15,  0.0045
 -0.075, 0.0022
@@ -705,10 +696,9 @@ downshiftRPMMax = 3200
 -0.15, -0.0030
 -0.075,-0.0015
  0.00,  0.0000
- 0.075, 0.0015
+ 0.075,  0.0015
  0.15,  0.0030
 
-# Suspension Kinematics: Camber Gain vs. Jounce (jounce [m], d_camber [rad]; - = negative camber in bump)
 [CAMBER_GAIN_FRONT]
 -0.10,  0.045
 -0.05,  0.022
@@ -723,7 +713,7 @@ downshiftRPMMax = 3200
  0.05, -0.052
  0.10, -0.090
 
-# Parallel Steer Lookup Tables: handwheel_rad, roadwheel_rad (15:1 ratio)
+# ISO 8855 Steer Lookup Tables: +handwheel = +roadwheel (left turn, 15:1 ratio)
 [STEER_FL]
 -9.4248, -0.6283
 -6.2832, -0.4189
@@ -747,18 +737,635 @@ downshiftRPMMax = 3200
  9.4248,  0.6283
 `;
 
+    const DEFAULT_FSAE_VEHICLE_TEXT = `# ============================================================================
+# fsae_spaceframe.txt - Synchronized with 2D Double-Wishbone Kinematics Workbench
+# ISO 8855 Coordinates: +X Forward, +Y Left, +Z Up
+# ============================================================================
+
+# Mass & Inertia (FSAE Baseline + Driver)
+m = 275
+ms = 235
+Ixx = 95
+Iyy = 135
+Izz = 150
+Iw = 0.45
+
+# Geometry (Synchronized with 2D Kinematics Workbench)
+a = 0.8100
+b = 0.7600
+tf = 1.2000
+tr = 1.1600
+h_cg = 0.2850
+Re = 0.2280
+g = 9.81
+
+# Suspension & Anti-Roll Bars
+ks_f = 34000
+cs_f = 2100
+Karb_f = 12000
+ks_r = 36000
+cs_r = 2200
+Karb_r = 6500
+
+# SAE Racing Tire Model (Hoosier 18.0x7.5-10 R25B)
+Cx = 55000
+Cy = 42000
+Cgamma = 4200
+mu0 = 1.45
+Fz0 = 675
+k_mu = 2.2e-4
+Crr = 0.014
+V_low = 2.0
+
+# Aerodynamics
+rho = 1.225
+Cd = 0.85
+Cl_f = -0.65
+Cl_r = -0.85
+Af = 1.15
+h_aero = 0.42
+
+# Brakes
+maxBrakeForce = 4800
+brakeBiasFront = 0.650
+
+# Powertrain & Multi-Plate Race Clutch (600cc 4-Cyl + 6-Speed Sequential)
+driveType = RWD
+awdFrontBias = 0.40
+clutchType = friction
+Ie = 0.06
+launchRPM = 5500
+clutchLockDeltaRPM = 80
+shiftTime = 0.12
+maxTorque = 85
+peakTorqueRPM = 7500
+torqueCurveShape = 0.45
+idleRPM = 1800
+redlineRPM = 11500
+gearRatios = 2.75, 2.05, 1.62, 1.33, 1.12, 0.96
+finalDrive = 3.80
+drivetrainEff = 0.92
+upshiftRPMMin = 6500
+upshiftRPMMax = 10800
+downshiftRPMMin = 3500
+downshiftRPMMax = 6200
+
+[RC_HEIGHT_FRONT]
+-0.1000, -0.05660
+-0.0750, -0.03329
+-0.0500, -0.00856
+-0.0250,  0.01760
+ 0.0000,  0.04523
+ 0.0250,  0.07436
+ 0.0500,  0.10506
+ 0.0750,  0.13739
+ 0.1000,  0.17142
+
+[RC_HEIGHT_REAR]
+-0.1000, -0.04542
+-0.0750, -0.02116
+-0.0500,  0.00442
+-0.0250,  0.03134
+ 0.0000,  0.05962
+ 0.0250,  0.08930
+ 0.0500,  0.12042
+ 0.0750,  0.15303
+ 0.1000,  0.18717
+
+[PC_HEIGHT_FRONT]
+-0.1000, -0.22083
+-0.0750, -0.14974
+-0.0500, -0.07582
+-0.0250,  0.00103
+ 0.0000,  0.08088
+ 0.0250,  0.16380
+ 0.0500,  0.24989
+ 0.0750,  0.33921
+ 0.1000,  0.43185
+
+[PC_HEIGHT_REAR]
+-0.1000,  0.29274
+-0.0750,  0.26474
+-0.0500,  0.23674
+-0.0250,  0.20874
+ 0.0000,  0.18074
+ 0.0250,  0.15274
+ 0.0500,  0.12474
+ 0.0750,  0.09674
+ 0.1000,  0.06874
+
+[BUMP_STEER_FRONT]
+-0.1000,  0.00285
+-0.0750,  0.00201
+-0.0500,  0.00125
+-0.0250,  0.00059
+ 0.0000,  0.00000
+ 0.0250, -0.00051
+ 0.0500, -0.00095
+ 0.0750, -0.00131
+ 0.1000, -0.00161
+
+[BUMP_STEER_REAR]
+-0.1000,  0.00000
+-0.0750,  0.00000
+-0.0500,  0.00000
+-0.0250,  0.00000
+ 0.0000,  0.00000
+ 0.0250,  0.00000
+ 0.0500,  0.00000
+ 0.0750,  0.00000
+ 0.1000,  0.00000
+
+[ROLL_STEER_FRONT]
+-0.1500, -0.00174
+-0.1000, -0.00117
+-0.0500, -0.00059
+ 0.0000,  0.00000
+ 0.0500,  0.00059
+ 0.1000,  0.00117
+ 0.1500,  0.00174
+
+[ROLL_STEER_REAR]
+-0.1500,  0.00118
+-0.1000,  0.00079
+-0.0500,  0.00039
+ 0.0000,  0.00000
+ 0.0500, -0.00039
+ 0.1000, -0.00079
+ 0.1500, -0.00118
+
+[CAMBER_GAIN_FRONT]
+-0.1000,  0.04457
+-0.0750,  0.02944
+-0.0500,  0.01441
+-0.0250, -0.00054
+ 0.0000, -0.01745
+ 0.0250, -0.03227
+ 0.0500, -0.04700
+ 0.0750, -0.06163
+ 0.1000, -0.07616
+
+[CAMBER_GAIN_REAR]
+-0.1000,  0.04328
+-0.0750,  0.02819
+-0.0500,  0.01322
+-0.0250, -0.00163
+ 0.0000, -0.02094
+ 0.0250, -0.03569
+ 0.0500, -0.05032
+ 0.0750, -0.06482
+ 0.1000, -0.07918
+
+[STEER_FL]
+-4.1888, -0.25847
+-3.1416, -0.19313
+-2.0944, -0.12817
+-1.0472, -0.06378
+ 0.0000,  0.00000
+ 1.0472,  0.06319
+ 2.0944,  0.12581
+ 3.1416,  0.18791
+ 4.1888,  0.24956
+
+[STEER_FR]
+-4.1888, -0.24956
+-3.1416, -0.18791
+-2.0944, -0.12581
+-1.0472, -0.06319
+ 0.0000,  0.00000
+ 1.0472,  0.06378
+ 2.0944,  0.12817
+ 3.1416,  0.19313
+ 4.1888,  0.25847
+
+[STEER_CAMBER_FL]
+-0.6500,  0.01125
+-0.5000,  0.02216
+-0.3500,  0.02657
+-0.2000,  0.02165
+-0.1000,  0.01279
+ 0.0000,  0.00000
+ 0.1000, -0.01668
+ 0.2000, -0.03725
+ 0.3500, -0.07491
+ 0.5000, -0.12008
+ 0.6500, -0.17177
+
+[STEER_CAMBER_FR]
+-0.6500, -0.17177
+-0.5000, -0.12008
+-0.3500, -0.07491
+-0.2000, -0.03725
+-0.1000, -0.01668
+ 0.0000,  0.00000
+ 0.1000,  0.01279
+ 0.2000,  0.02165
+ 0.3500,  0.02657
+ 0.5000,  0.02216
+ 0.6500,  0.01125
+
+[STEER_JACK_FL]
+-0.6500,  0.00044
+-0.5000,  0.00035
+-0.3500,  0.00025
+-0.2000,  0.00014
+-0.1000,  0.00007
+ 0.0000,  0.00000
+ 0.1000, -0.00007
+ 0.2000, -0.00014
+ 0.3500, -0.00025
+ 0.5000, -0.00035
+ 0.6500, -0.00044
+
+[STEER_JACK_FR]
+-0.6500, -0.00044
+-0.5000, -0.00035
+-0.3500, -0.00025
+-0.2000, -0.00014
+-0.1000, -0.00007
+ 0.0000,  0.00000
+ 0.1000,  0.00007
+ 0.2000,  0.00014
+ 0.3500,  0.00025
+ 0.5000,  0.00035
+ 0.6500,  0.00044
+
+[TRACK_SCRUB_FRONT]
+-0.1000, -0.01140
+-0.0750, -0.00675
+-0.0500, -0.00338
+-0.0250, -0.00116
+ 0.0000,  0.00000
+ 0.0250,  0.00015
+ 0.0500, -0.00071
+ 0.0750, -0.00263
+ 0.1000, -0.00562
+
+[TRACK_SCRUB_REAR]
+-0.1000, -0.01140
+-0.0750, -0.00675
+-0.0500, -0.00338
+-0.0250, -0.00116
+ 0.0000,  0.00000
+ 0.0250,  0.00015
+ 0.0500, -0.00071
+ 0.0750, -0.00263
+ 0.1000, -0.00562
+
+[WHEEL_RECESSION_FRONT]
+-0.1000, -0.02821
+-0.0750, -0.01552
+-0.0500, -0.00729
+-0.0250, -0.00229
+ 0.0000,  0.00000
+ 0.0250, -0.00026
+ 0.0500, -0.00315
+ 0.0750, -0.00894
+ 0.1000, -0.01815
+
+[WHEEL_RECESSION_REAR]
+-0.1000, -0.01917
+-0.0750, -0.01036
+-0.0500, -0.00474
+-0.0250, -0.00143
+ 0.0000,  0.00000
+ 0.0250, -0.00037
+ 0.0500, -0.00279
+ 0.0750, -0.00765
+ 0.1000, -0.01566
+`;
+
+const DEFAULT_GOLF_CART_VEHICLE_TEXT = `# ============================================================================
+# golf_cart.txt - Gas-Powered Golf Cart with Centrifugal Auto-Clutch & CVT
+# Front: Independent Single-Wishbone + Coilover Strut
+# Rear:  Solid Live Axle + Semi-Elliptic Leaf Springs
+# ISO 8855 Coordinates: +X Forward, +Y Left, +Z Up
+# ============================================================================
+
+# Mass & Inertia (2-Passenger Gas Golf Cart + Occupants)
+m = 435
+ms = 370
+Ixx = 158
+Iyy = 278
+Izz = 298
+Iw = 0.55
+
+# Geometry (Synchronized with Golf Cart Kinematics Workbench)
+a = 0.8900
+b = 0.7800
+tf = 0.9000
+tr = 0.9800
+h_cg = 0.4600
+Re = 0.2280
+g = 9.81
+
+# Suspension (Front Coilover Strut & Rear Leaf Spring + Roll Coupling)
+ks_f = 22000
+cs_f = 1650
+Karb_f = 0
+ks_r = 28000
+cs_r = 1950
+Karb_r = 18500
+
+# Turf Tire Model (18x8.50-8 Golf Cart Turf Tires)
+Cx = 32000
+Cy = 24000
+Cgamma = 1800
+mu0 = 0.92
+Fz0 = 1065
+k_mu = 1.8e-4
+Crr = 0.015
+V_low = 0.8
+
+# Aerodynamics
+rho = 1.225
+Cd = 0.58
+Cl_f = 0.03
+Cl_r = 0.05
+Af = 1.55
+h_aero = 0.70
+
+# Brakes
+maxBrakeForce = 2400
+brakeBiasFront = 0.400
+
+# Gas Engine + Centrifugal Clutch + CVT Transaxle (400cc OHV Single)
+driveType = RWD
+awdFrontBias = 0.00
+clutchType = centrifugal
+Ie = 0.05
+engageStartRPM = 1450
+fullLockRPM = 2050
+clutchLockDeltaRPM = 45
+shiftTime = 0.08
+maxTorque = 27
+peakTorqueRPM = 2600
+torqueCurveShape = 0.45
+idleRPM = 1100
+redlineRPM = 4200
+gearRatios =  1.00
+finalDrive = 8.90
+drivetrainEff = 0.90
+upshiftRPMMin = 2900
+upshiftRPMMax = 3650
+downshiftRPMMin = 1950
+downshiftRPMMax = 2450
+
+[RC_HEIGHT_FRONT]
+-0.1000,  0.28731
+-0.0750,  0.24194
+-0.0500,  0.19789
+-0.0250,  0.15437
+0.0000,  0.11069
+0.0250,  0.06608
+0.0500,  0.01964
+0.0750, -0.02998
+0.1000, -0.08492
+
+[RC_HEIGHT_REAR]
+-0.1000,  0.34500
+-0.0750,  0.32000
+-0.0500,  0.29500
+-0.0250,  0.27000
+0.0000,  0.24500
+0.0250,  0.22000
+0.0500,  0.19500
+0.0750,  0.17000
+0.1000,  0.14500
+
+[PC_HEIGHT_FRONT]
+-0.1000,  1.33996
+-0.0750,  0.93657
+-0.0500,  0.64395
+-0.0250,  0.39724
+0.0000,  0.16586
+0.0250, -0.07424
+0.0500, -0.35580
+0.0750, -0.50000
+0.1000, -0.50000
+
+[PC_HEIGHT_REAR]
+-0.1000,  0.83251
+-0.0750,  0.77958
+-0.0500,  0.72511
+-0.0250,  0.66982
+0.0000,  0.61445
+0.0250,  0.55981
+0.0500,  0.50690
+0.0750,  0.45710
+0.1000,  0.41252
+
+[BUMP_STEER_FRONT]
+-0.1000, -0.05498
+-0.0750, -0.03492
+-0.0500, -0.01962
+-0.0250, -0.00812
+0.0000,  0.00000
+0.0250,  0.00479
+0.0500,  0.00589
+0.0750,  0.00242
+0.1000, -0.00732
+
+[BUMP_STEER_REAR]
+-0.1000,  0.00000
+-0.0750,  0.00000
+-0.0500,  0.00000
+-0.0250,  0.00000
+0.0000,  0.00000
+0.0250,  0.00000
+0.0500,  0.00000
+0.0750,  0.00000
+0.1000,  0.00000
+
+[ROLL_STEER_FRONT]
+-0.1500, -0.01689
+-0.1000, -0.01150
+-0.0500, -0.00581
+0.0000,  0.00000
+0.0500,  0.00581
+0.1000,  0.01150
+0.1500,  0.01689
+
+[ROLL_STEER_REAR]
+-0.1500,  0.01257
+-0.1000,  0.00840
+-0.0500,  0.00420
+0.0000,  0.00000
+0.0500, -0.00420
+0.1000, -0.00840
+0.1500, -0.01257
+
+[CAMBER_GAIN_FRONT]
+-0.1000,  0.14223
+-0.0750,  0.10357
+-0.0500,  0.06713
+-0.0250,  0.03264
+0.0000,  0.00000
+0.0250, -0.03077
+0.0500, -0.05947
+0.0750, -0.08564
+0.1000, -0.10842
+
+[CAMBER_GAIN_REAR]
+-0.1000,  0.00000
+-0.0750,  0.00000
+-0.0500,  0.00000
+-0.0250,  0.00000
+0.0000,  0.00000
+0.0250,  0.00000
+0.0500,  0.00000
+0.0750,  0.00000
+0.1000,  0.00000
+
+# ISO 8855 Ackermann Steer Lookup Tables: +handwheel = +roadwheel (left turn)
+[STEER_FL]
+-6.2832, -0.33436
+-4.7124, -0.24513
+-3.1416, -0.16065
+-1.5708, -0.07931
+0.0000,  0.00000
+1.5708,  0.07812
+3.1416,  0.15574
+4.7124,  0.23346
+6.2832,  0.31183
+
+[STEER_FR]
+-6.2832, -0.31183
+-4.7124, -0.23346
+-3.1416, -0.15574
+-1.5708, -0.07812
+0.0000,  0.00000
+1.5708,  0.07931
+3.1416,  0.16065
+4.7124,  0.24513
+6.2832,  0.33436
+
+[STEER_CAMBER_FL]
+-0.6500,  0.00011
+-0.5000,  0.01624
+-0.3500,  0.02273
+-0.2000,  0.01944
+-0.1000,  0.01184
+0.0000,  0.00000
+0.1000, -0.01596
+0.2000, -0.03589
+0.3500, -0.07277
+0.5000, -0.11729
+0.6500, -0.16844
+
+[STEER_CAMBER_FR]
+-0.6500, -0.16844
+-0.5000, -0.11729
+-0.3500, -0.07277
+-0.2000, -0.03589
+-0.1000, -0.01596
+0.0000,  0.00000
+0.1000,  0.01184
+0.2000,  0.01944
+0.3500,  0.02273
+0.5000,  0.01624
+0.6500,  0.00011
+
+[STEER_JACK_FL]
+-0.6500, -0.01273
+-0.5000, -0.01009
+-0.3500, -0.00721
+-0.2000, -0.00418
+-0.1000, -0.00210
+0.0000,  0.00000
+0.1000,  0.00210
+0.2000,  0.00418
+0.3500,  0.00721
+0.5000,  0.01009
+0.6500,  0.01273
+
+[STEER_JACK_FR]
+-0.6500,  0.01273
+-0.5000,  0.01009
+-0.3500,  0.00721
+-0.2000,  0.00418
+-0.1000,  0.00210
+0.0000,  0.00000
+0.1000, -0.00210
+0.2000, -0.00418
+0.3500, -0.00721
+0.5000, -0.01009
+0.6500,  0.01273
+
+[TRACK_SCRUB_FRONT]
+-0.1000, -0.02276
+-0.0750, -0.01327
+-0.0500, -0.00644
+-0.0250, -0.00205
+0.0000, -0.00000
+0.0250, -0.00023
+0.0500, -0.00274
+0.0750, -0.00761
+0.1000, -0.01495
+
+[TRACK_SCRUB_REAR]
+-0.1000,  0.00000
+-0.0750,  0.00000
+-0.0500,  0.00000
+-0.0250,  0.00000
+0.0000,  0.00000
+0.0250,  0.00000
+0.0500,  0.00000
+0.0750,  0.00000
+0.1000,  0.00000
+
+[WHEEL_RECESSION_FRONT]
+-0.1000, -0.04889
+-0.0750, -0.02701
+-0.0500, -0.01275
+-0.0250, -0.00402
+0.0000,  0.00000
+0.0250, -0.00046
+0.0500, -0.00562
+0.0750, -0.01632
+0.1000, -0.03464
+
+[WHEEL_RECESSION_REAR]
+-0.1000,  0.00641
+-0.0750,  0.00195
+-0.0500, -0.00055
+-0.0250, -0.00119
+0.0000,  0.00000
+0.0250,  0.00300
+0.0500,  0.00783
+0.0750,  0.01452
+0.1000,  0.02316
+`;
+
+    const VEHICLE_PRESETS = {
+      sedan: {
+        name: 'Passenger Sedan',
+        filename: 'default_sedan.txt (RWD 1500kg)',
+        downloadName: 'default_sedan.txt',
+        bodyStyle: 'sedan',
+        text: DEFAULT_SEDAN_VEHICLE_TEXT
+      },
+      spaceframe: {
+        name: 'FSAE Spaceframe',
+        filename: 'fsae_spaceframe.txt (RWD 275kg)',
+        downloadName: 'fsae_spaceframe.txt',
+        bodyStyle: 'spaceframe',
+        text: DEFAULT_FSAE_VEHICLE_TEXT
+      },
+      golfcart: {
+        name: 'Gas Golf Cart',
+        filename: 'golf_cart.txt (Gas RWD 435kg)',
+        downloadName: 'golf_cart.txt',
+        bodyStyle: 'golfcart',
+        text: DEFAULT_GOLF_CART_VEHICLE_TEXT
+      }
+    };
+
     // Generate a monotonically advancing ~765m proving-ground handling circuit
-    // (never doubles back on itself; heading stays within [-60 deg, +75 deg]):
-    // 1. 170m High-Speed Straight (with rapid 24 m/s double lane change)
-    // 2. Heavy braking into a 75-deg Left Sweeper (R = 26m -> ~0.82g lateral)
-    // 3. 95m Diagonal Acceleration Chute
-    // 4. High-G 135-deg Right Switchback Bend (R = 32m -> ~0.82g lateral)
-    // 5. Fast S-Chicane (60-deg Left R = 40m -> 45-deg Right R = 42m -> ~0.86g)
-    // 6. 105m Final Exit Straight
     function generateDefaultRoadText() {
       const lines = ['# station [m], X [m], Y [m], Z [m]'];
       let s = 0, x = 0, y = 0, z = 0, heading = 0;
-      const ds = 2.5; // Fine 2.5m spacing for crisp curvature transitions
+      const ds = 2.5;
 
       const addSegment = (length, curvature, grade = 0) => {
         const steps = Math.max(1, Math.round(length / ds));
@@ -773,7 +1380,6 @@ downshiftRPMMax = 3200
         }
       };
 
-      // Smooth clothoid-like entry/exit helper to prevent step curvature jumps
       const addTurnWithTransition = (arcLen, maxCurvature, transLen = 12.0) => {
         const nTrans = Math.max(2, Math.round(transLen / ds));
         for (let i = 1; i <= nTrans; i++) {
@@ -785,23 +1391,12 @@ downshiftRPMMax = 3200
         }
       };
 
-      // 1. 170m Straight (rapid double lane change occurs here at 24 m/s)
       addSegment(170, 0.0, 0.0);
-
-      // 2. Tight 75-deg Left Corner (R = 26m, heading: 0 deg -> +75 deg)
       addTurnWithTransition((75 * Math.PI / 180) * 26.0, 1.0 / 26.0, 12.0);
-
-      // 3. 95m Acceleration Straight (along +75 deg)
       addSegment(95, 0.0, 0.0);
-
-      // 4. High-G 135-deg Right Switchback Bend (R = 32m, heading: +75 deg -> -60 deg)
       addTurnWithTransition((135 * Math.PI / 180) * 32.0, -1.0 / 32.0, 14.0);
-
-      // 5. Fast S-Chicane (60-deg Left R = 40m -> 45-deg Right R = 42m, heading: -60 -> 0 -> -45 deg)
       addTurnWithTransition((60 * Math.PI / 180) * 40.0,  1.0 / 40.0, 10.0);
       addTurnWithTransition((45 * Math.PI / 180) * 42.0, -1.0 / 42.0, 10.0);
-
-      // 6. Final 105m Exit Straight
       addSegment(105, 0.0, 0.0);
 
       lines.push(`${s.toFixed(2)}, ${x.toFixed(3)}, ${y.toFixed(3)}, ${z.toFixed(3)}`);
@@ -811,44 +1406,45 @@ downshiftRPMMax = 3200
     const DEFAULT_ROAD_TEXT = generateDefaultRoadText();
 
     const DEFAULT_DRIVER_TEXT = `# ============================================================================
-# default_driver.txt - High-G Proving Ground Driver & Speed Profile (~0.85g)
+# default_driver.txt - Standing-Start Launch & Proving Ground Handling Profile
 # ============================================================================
 lookaheadMin = 5.5
 lookaheadGain = 0.38
-speedPreviewDist = 14.0
-kpSteer = 1.05
-kdSteer = 0.02
+speedPreviewDist = 28.0
+kpSteer = 0.88
+kdSteer = 0.04
+kdYaw = 0.14
 kpSpeed = 24.0
 kiSpeed = 4.0
 maxHandwheelRad = 9.4248
 
 [SPEED_PROFILE]
 # station [m], goal_speed [m/s], goal_lateral_offset [m] (+ = left)
-# 1. Rapid 24 m/s Double Lane Change (0.75g - 0.85g transient load transfer)
-0.0,    20.0,  0.0
+# 1. Standing Start Launch & Double Lane Change
+0.0,    18.0,  0.0
 42.0,   24.0,  0.0
 58.0,   24.0,  3.5
 88.0,   24.0,  3.5
 105.0,  24.0,  0.0
 
-# 2. Hard Trail-Braking into R=26m Left Sweeper (14.5 m/s -> ~0.82g lateral)
-135.0,  24.5,  0.0
-172.0,  14.5,  0.0
+# 2. Hard Trail-Braking into R=26m Left Sweeper
+130.0,  24.5,  0.0
+168.0,  14.5,  0.0
 225.0,  15.0,  0.0
 
-# 3. Full-Throttle Chute & High-G R=32m Right Switchback (16.0 m/s -> ~0.82g)
+# 3. Full-Throttle Chute & High-G R=32m Right Switchback
 275.0,  22.0,  0.0
-320.0,  16.0,  0.0
+315.0,  16.0,  0.0
 415.0,  16.5,  0.0
 
-# 4. Fast S-Chicane (R=40m / R=42m @ 18.6 m/s -> ~0.87g) & Exit Sprint
+# 4. Fast S-Chicane (R=40m / R=42m) & Exit Sprint
 455.0,  18.6,  0.0
 565.0,  18.6,  0.0
 660.0,  25.0,  0.0
 `;
 
     // ========================================================================
-    // 2. PARSING UTILITIES
+    // 2. PARSING UTILITIES (Backwards-Compatible with Legacy Vehicle .txt Files)
     // ========================================================================
     function parseTable(text, sectionName = null) {
       let block = text;
@@ -908,7 +1504,67 @@ maxHandwheelRad = 9.4248
     }
 
     function parseVehicleConfig(text) {
-      const cfg = {};
+      // Backwards-compatible defaults so any legacy vehicle .txt file without clutch
+      // or newer kinematic parameters loads and runs seamlessly.
+      const cfg = {
+        m: 1500,
+        ms: 1320,
+        Ixx: 550,
+        Iyy: 2400,
+        Izz: 2600,
+        Iw: 1.2,
+        a: 1.15,
+        b: 1.55,
+        tf: 1.56,
+        tr: 1.56,
+        h_cg: 0.52,
+        Re: 0.31,
+        g: 9.81,
+        ks_f: 28000,
+        cs_f: 2400,
+        Karb_f: 18000,
+        ks_r: 24000,
+        cs_r: 2200,
+        Karb_r: 8000,
+        Cx: 95000,
+        Cy: 68000,
+        Cgamma: 6500,
+        mu0: 1.02,
+        Fz0: 3678,
+        k_mu: 3.5e-5,
+        Crr: 0.012,
+        V_low: 2.0,
+        rho: 1.225,
+        Cd: 0.30,
+        Cl_f: -0.05,
+        Cl_r: -0.10,
+        Af: 2.20,
+        h_aero: 0.55,
+        maxBrakeForce: 18000,
+        brakeBiasFront: 0.65,
+        driveType: 'RWD',
+        awdFrontBias: 0.40,
+        clutchType: 'friction',
+        Ie: 0.22,
+        launchRPM: 2000,
+        engageStartRPM: 1650,
+        fullLockRPM: 2350,
+        clutchLockDeltaRPM: 60,
+        shiftTime: 0.28,
+        maxTorque: 320,
+        peakTorqueRPM: 4200,
+        torqueCurveShape: 0.55,
+        idleRPM: 850,
+        redlineRPM: 6800,
+        gearRatios: [3.82, 2.20, 1.52, 1.15, 0.92, 0.78],
+        finalDrive: 3.42,
+        drivetrainEff: 0.90,
+        upshiftRPMMin: 2400,
+        upshiftRPMMax: 6200,
+        downshiftRPMMin: 1200,
+        downshiftRPMMax: 3200
+      };
+
       const lines = text.split('\n');
       for (const rawLine of lines) {
         const line = rawLine.split('#')[0].trim();
@@ -919,6 +1575,8 @@ maxHandwheelRad = 9.4248
           const valStr = line.slice(eqIdx + 1).trim();
           if (key === 'driveType') {
             cfg[key] = valStr.toUpperCase();
+          } else if (key === 'clutchType') {
+            cfg[key] = valStr.toLowerCase();
           } else if (key === 'gearRatios' || key === 'Re') {
             const parts = valStr.split(/[\s,]+/).map(Number);
             cfg[key] = parts.length > 1 ? parts : parts[0];
@@ -927,6 +1585,9 @@ maxHandwheelRad = 9.4248
             if (!isNaN(num)) cfg[key] = num;
           }
         }
+      }
+      if (!Array.isArray(cfg.gearRatios)) {
+        cfg.gearRatios = [cfg.gearRatios || 1.0];
       }
       cfg.rcTableF = parseTable(text, 'RC_HEIGHT_FRONT') || [[-0.1, 0.045], [0, 0.12], [0.1, 0.16]];
       cfg.rcTableR = parseTable(text, 'RC_HEIGHT_REAR') || [[-0.1, 0.09], [0, 0.14], [0.1, 0.19]];
@@ -941,7 +1602,6 @@ maxHandwheelRad = 9.4248
       cfg.steerTableFL = parseTable(text, 'STEER_FL') || [[-9.4248, -0.6283], [0, 0], [9.4248, 0.6283]];
       cfg.steerTableFR = parseTable(text, 'STEER_FR') || [[-9.4248, -0.6283], [0, 0], [9.4248, 0.6283]];
 
-      // Optional 3D kinematic coupling tables (default to 0 so legacy .txt files remain 100% unchanged)
       cfg.steerCamberFL = parseTable(text, 'STEER_CAMBER_FL') || [[0, 0]];
       cfg.steerCamberFR = parseTable(text, 'STEER_CAMBER_FR') || [[0, 0]];
       cfg.steerJackFL   = parseTable(text, 'STEER_JACK_FL')   || [[0, 0]];
@@ -970,7 +1630,7 @@ maxHandwheelRad = 9.4248
     }
 
     // ========================================================================
-    // 3. VEHICLE 10-DOF ISO 8855 MODEL (Exact User Physics + Full Telemetry)
+    // 3. VEHICLE 10-DOF + DYNAMIC FLYWHEEL/CLUTCH ISO 8855 MODEL
     // ========================================================================
     class Vehicle10DOF_ISO {
       constructor(p) {
@@ -991,7 +1651,9 @@ maxHandwheelRad = 9.4248
         ];
 
         this.currentGear = 1;
-        this.engineRPM = p.idleRPM || 850;
+        this.engineRPM = p.idleRPM ?? 850;
+        this.shiftTimer = 0;
+        this.launchHeatJ = 0;
       }
 
       computeSteering(handwheelRad, jounces = [0, 0, 0, 0], phi = 0) {
@@ -1000,8 +1662,6 @@ maxHandwheelRad = 9.4248
         const rollSteerF = interp1D(this.p.rollSteerF, phi);
         const rollSteerR = interp1D(this.p.rollSteerR, phi);
 
-        // Positive bump-steer table entry = toe-in:
-        // Left wheels (c.y > 0) steer right (-Z) for toe-in; Right wheels (c.y < 0) steer left (+Z) for toe-in
         const bumpFL = -interp1D(this.p.bumpSteerF, jounces[0]);
         const bumpFR = +interp1D(this.p.bumpSteerF, jounces[1]);
         const bumpRL = -interp1D(this.p.bumpSteerR, jounces[2]);
@@ -1033,25 +1693,34 @@ maxHandwheelRad = 9.4248
         ];
       }
 
-      updateGearbox(vx, throttlePct) {
+      updateGearbox(vx, throttlePct, dt) {
         const p = this.p;
         const gears = p.gearRatios;
-        const tFrac = Math.max(0, Math.min(100, throttlePct)) / 100.0;
+        if (this.shiftTimer > 0) {
+          this.shiftTimer = Math.max(0, this.shiftTimer - dt);
+        }
+        if (gears.length <= 1) return;
 
+        const tFrac = Math.max(0, Math.min(100, throttlePct)) / 100.0;
         const upshiftRPM   = p.upshiftRPMMin   + tFrac * (p.upshiftRPMMax   - p.upshiftRPMMin);
         const downshiftRPM = p.downshiftRPMMin + tFrac * (p.downshiftRPMMax - p.downshiftRPMMin);
 
-        if (this.currentGear < gears.length && this.engineRPM > upshiftRPM) {
-          this.currentGear++;
-        } else if (this.currentGear > 1 && this.engineRPM < downshiftRPM) {
-          this.currentGear--;
+        if (this.shiftTimer <= 0) {
+          if (this.currentGear < gears.length && this.engineRPM > upshiftRPM) {
+            this.currentGear++;
+            this.shiftTimer = p.shiftTime ?? 0.22;
+          } else if (this.currentGear > 1 && this.engineRPM < downshiftRPM) {
+            this.currentGear--;
+            this.shiftTimer = p.shiftTime ?? 0.22;
+          }
         }
       }
 
-      computePowertrain(throttlePct, omegas) {
+      // Unified Friction, Centrifugal, & Direct-Drive Clutch Powertrain Model
+      computePowertrainAndClutch(throttlePct, omegas, omega_e, clutchCtrl = { mode: 'auto', pedalPct: 0 }) {
         const p = this.p;
-        const u = Math.max(0, Math.min(100, throttlePct)) / 100.0;
-        const gearRatio = p.gearRatios[this.currentGear - 1];
+        const u_th = Math.max(0, Math.min(100, throttlePct)) / 100.0;
+        const gearRatio = p.gearRatios[this.currentGear - 1] || 1.0;
         const totalRatio = gearRatio * p.finalDrive;
 
         const wFront = 0.5 * (omegas[0] + omegas[1]);
@@ -1070,21 +1739,101 @@ maxHandwheelRad = 9.4248
           wDriveshaft = frontSplit * wFront + (1 - frontSplit) * wRear;
         }
 
-        const rawRPM = (Math.max(0, wDriveshaft) * totalRatio * 60) / (2 * Math.PI);
-        const rpm = Math.max(p.idleRPM, Math.min(p.redlineRPM, rawRPM));
+        // Transmission input shaft speed [rad/s]
+        const omega_in = Math.max(0, wDriveshaft) * totalRatio;
+        const idleRPMVal = p.idleRPM ?? 850;
+        const redlineRPMVal = p.redlineRPM ?? 6800;
+        const idleRad = (idleRPMVal * 2 * Math.PI) / 60;
+        const redlineRad = (redlineRPMVal * 2 * Math.PI) / 60;
+        const launchRad = ((p.launchRPM ?? 2000) * 2 * Math.PI) / 60;
+        const clutchType = p.clutchType || 'friction';
+        const Ie = Math.max(0.01, p.Ie ?? 0.22);
+
+        const rpm = (omega_e * 60) / (2 * Math.PI);
         this.engineRPM = rpm;
 
+        // Gillespie quadratic engine torque curve + idle governor + smooth rev-limiter
         const c_e = p.torqueCurveShape ?? 0.55;
-        const normDiff = (rpm - p.peakTorqueRPM) / p.peakTorqueRPM;
+        const peakRPM = Math.max(100, p.peakTorqueRPM || 4000);
+        const normDiff = (rpm - peakRPM) / peakRPM;
         const T_wot = Math.max(0, p.maxTorque * (1 - c_e * normDiff * normDiff));
 
-        const T_engine = rpm >= p.redlineRPM ? 0 : u * T_wot;
-        const T_axle_total = T_engine * totalRatio * (p.drivetrainEff ?? 0.90);
+        // Idle speed governor keeps ICE running smoothly when clutch is disengaged
+        let T_idle_gov = 0;
+        if (idleRad > 1.0 && omega_e < idleRad * 1.15) {
+          T_idle_gov = Math.max(0, Math.min(0.45 * p.maxTorque, 0.35 * (idleRad - omega_e)));
+        }
 
+        // Engine friction / pumping drag torque when off throttle
+        const T_drag_eng = (clutchType === 'direct')
+          ? 0.015 * p.maxTorque * (omega_e / Math.max(10, redlineRad))
+          : 0.14 * p.maxTorque * (1 - u_th) * Math.tanh(omega_e / Math.max(10, idleRad));
+
+        // Smooth proportional rev-limiter (tapers combustion torque over last 150 rpm instead of slamming engine braking)
+        const govBand = 150.0;
+        const revLimiterGain = Math.max(0, Math.min(1, (redlineRPMVal - rpm) / govBand));
+        const T_combustion = revLimiterGain * Math.max(u_th * T_wot, T_idle_gov);
+        const T_eng_net = T_combustion - T_drag_eng;
+
+        // Determine clutch engagement u_clutch in [0, 1]
+        let u_clutch = 1.0;
+        if (clutchType === 'direct') {
+          u_clutch = 1.0;
+        } else if (clutchCtrl.mode === 'manual') {
+          u_clutch = Math.max(0, Math.min(1, 1.0 - (clutchCtrl.pedalPct || 0) / 100.0));
+        } else if (clutchType === 'centrifugal') {
+          // Centrifugal shoe clutch: engagement depends purely on engine RPM^2 flyweight force
+          const rpmStart = p.engageStartRPM ?? Math.max(idleRPMVal + 450, 1600);
+          const rpmFull  = p.fullLockRPM    ?? Math.max(rpmStart + 600, 2350);
+          const normRPM  = Math.max(0, Math.min(1, (rpm - rpmStart) / Math.max(50, rpmFull - rpmStart)));
+          u_clutch = Math.pow(normRPM, 1.5);
+        } else {
+          // Automated friction launch & shift modulation
+          const shiftWindow = p.shiftTime ?? 0.25;
+          const shiftFactor = (this.shiftTimer > 0 && shiftWindow > 0)
+            ? Math.max(0.15, 1.0 - Math.sin((this.shiftTimer / shiftWindow) * Math.PI) * 0.85)
+            : 1.0;
+
+          if (this.currentGear === 1 && omega_in < launchRad) {
+            if (u_th < 0.02 && omega_in < idleRad * 0.9) {
+              u_clutch = 0.0;
+            } else {
+              const span = Math.max(15.0, launchRad - idleRad);
+              const rpmProg = Math.max(0, Math.min(1, (omega_e - idleRad * 0.92) / span));
+              const thFloor = Math.min(0.35, u_th * 0.35);
+              u_clutch = Math.max(thFloor, rpmProg);
+            }
+          } else {
+            u_clutch = shiftFactor;
+          }
+        }
+
+        // Smooth Stribeck/tanh friction clutch torque law
+        const T_clutch_max = (clutchType === 'direct') ? p.maxTorque * 4.0 : p.maxTorque * 1.45;
+        const dOmegaLock = ((p.clutchLockDeltaRPM ?? 60) * 2 * Math.PI) / 60;
+        const slipOmega = omega_e - omega_in;
+        const T_clutch = u_clutch * T_clutch_max * Math.tanh(slipOmega / Math.max(1.0, dOmegaLock));
+
+        // Flywheel angular acceleration d(omega_e)/dt
+        let dOmega_e = (T_eng_net - T_clutch) / Ie;
+        if (omega_e <= 0 && dOmega_e < 0) dOmega_e = 0;
+        if (omega_e >= redlineRad * 1.03 && dOmega_e > 0) dOmega_e = 0;
+
+        // Slip power dissipated as heat in the clutch [W]
+        const clutchSlipPower = Math.max(0, T_clutch * slipOmega);
+
+        const T_axle_total = T_clutch * totalRatio * (p.drivetrainEff ?? 0.90);
         const T_front_wheel = 0.5 * T_axle_total * frontSplit;
         const T_rear_wheel  = 0.5 * T_axle_total * (1 - frontSplit);
 
-        return [T_front_wheel, T_front_wheel, T_rear_wheel, T_rear_wheel];
+        return {
+          wheelTorques: [T_front_wheel, T_front_wheel, T_rear_wheel, T_rear_wheel],
+          dOmega_e,
+          u_clutch,
+          T_clutch,
+          slipRPM: (slipOmega * 60) / (2 * Math.PI),
+          clutchSlipPower
+        };
       }
 
       brushTire(vx_w, vy_w, omega, Fz, Re, camberRad = 0) {
@@ -1130,10 +1879,9 @@ maxHandwheelRad = 9.4248
 
       derivatives(state, inputs) {
         const p = this.p;
-        const [X, Y, psi, vx, vy, r, zs, phi, theta, dzs, p_rate, q_rate, w0, w1, w2, w3] = state;
+        const [X, Y, psi, vx, vy, r, zs, phi, theta, dzs, p_rate, q_rate, w0, w1, w2, w3, omega_e] = state;
         const omegas = [w0, w1, w2, w3];
 
-        // Preliminary handwheel road angles for kingpin vertical jacking displacement
         const deltaHW_FL = interp1D(p.steerTableFL, inputs.handwheelRad);
         const deltaHW_FR = interp1D(p.steerTableFR, inputs.handwheelRad);
         const steerJack = [
@@ -1143,7 +1891,6 @@ maxHandwheelRad = 9.4248
           0
         ];
 
-        // Corner jounce (including kingpin steering jacking) & jounce rate
         const jounce_out = [0, 0, 0, 0];
         const djounce_out = [0, 0, 0, 0];
         for (let i = 0; i < 4; i++) {
@@ -1152,17 +1899,16 @@ maxHandwheelRad = 9.4248
           djounce_out[i] = -dzs + c.x * q_rate - c.y * p_rate;
         }
 
-        const deltas  = this.computeSteering(inputs.handwheelRad, jounce_out, phi);
-        const T_drive = this.computePowertrain(inputs.throttlePct, omegas);
+        const deltas = this.computeSteering(inputs.handwheelRad, jounce_out, phi);
+        const ptRes  = this.computePowertrainAndClutch(inputs.throttlePct, omegas, omega_e, inputs.clutchCtrl);
+        const T_drive = ptRes.wheelTorques;
         const T_brake = this.computeBrakes(inputs.brakePct);
 
-        // Aerodynamics
         const q_dyn = 0.5 * p.rho * p.Af * vx * Math.abs(vx);
         const F_drag = -p.Cd * q_dyn;
         const F_aero_zf = 0.5 * p.rho * p.Af * vx * vx * p.Cl_f;
         const F_aero_zr = 0.5 * p.rho * p.Af * vx * vx * p.Cl_r;
 
-        // Road grade gravity component along vehicle heading (+grade = uphill)
         const gradeRad = inputs.debug?.gradeRad || 0;
         const cosGrade = Math.cos(gradeRad);
         const F_grade = -p.m * p.g * Math.sin(gradeRad);
@@ -1174,7 +1920,6 @@ maxHandwheelRad = 9.4248
         let h_pc_f_sum = 0, h_pc_r_sum = 0;
         const dw = [0, 0, 0, 0];
 
-        // Telemetry arrays for all 4 corners
         const Fz_out = [0, 0, 0, 0];
         const F_susp_out = [0, 0, 0, 0];
         const F_jack_out = [0, 0, 0, 0];
@@ -1195,7 +1940,6 @@ maxHandwheelRad = 9.4248
           const jounce = jounce_out[i];
           const djounce = djounce_out[i];
 
-          // Instantaneous corner contact-patch coordinates (dynamic track scrub & wheel recession)
           const scrubTable = c.isFront ? p.trackScrubF : p.trackScrubR;
           const recessTable = c.isFront ? p.wheelRecessF : p.wheelRecessR;
           const dy_cp = interp1D(scrubTable, jounce);
@@ -1204,7 +1948,6 @@ maxHandwheelRad = 9.4248
           const cy_eff = Math.sign(c.y) * (Math.abs(c.y) + dy_cp);
           const vy_scrub = Math.sign(c.y) * interp1DSlope(scrubTable, jounce) * djounce;
 
-          // Road-referenced wheel camber (roll + jounce camber gain + steer-induced caster/KPI camber)
           const suspCamber = interp1D(c.isFront ? p.camberGainF : p.camberGainR, jounce);
           const steerCamber = i === 0
             ? interp1D(p.steerCamberFL, delta)
@@ -1239,7 +1982,6 @@ maxHandwheelRad = 9.4248
             ? -(Math.sign(c.y) * p.Karb_f * phi) / p.tf
             : -(Math.sign(c.y) * p.Karb_r * phi) / p.tr;
 
-          // Kinematic roll & pitch jacking forces (upward on sprung mass, downward on tire)
           const F_jack_roll  = -Fy_b * (h_rc_i / cy_eff);
           const F_jack_pitch = -Fx_b * (h_pc_i / cx_eff);
           const F_susp_dyn = c.ks * jounce + c.cs * djounce + F_arb;
@@ -1280,7 +2022,6 @@ maxHandwheelRad = 9.4248
           dw[i] = T_net / p.Iw;
         }
 
-        // ISO 8855 inertial accelerations in body frame: ax = dvx - r*vy, ay = dvy + r*vx
         const ax = sumFx / p.m;
         const ay = sumFy / p.m;
         const dvx = ax + r * vy;
@@ -1300,7 +2041,7 @@ maxHandwheelRad = 9.4248
         const dY = vx * Math.sin(psi) + vy * Math.cos(psi);
 
         return {
-          dState: [dX, dY, r, dvx, dvy, dr, dzs, p_rate, q_rate, ddzs, dp, dq, ...dw],
+          dState: [dX, dY, r, dvx, dvy, dr, dzs, p_rate, q_rate, ddzs, dp, dq, ...dw, ptRes.dOmega_e],
           telemetry: {
             ax, ay, az: ddzs,
             dp, dq, dr,
@@ -1325,13 +2066,18 @@ maxHandwheelRad = 9.4248
             F_grade,
             gear: this.currentGear,
             rpm: this.engineRPM,
+            clutchEngagement: ptRes.u_clutch,
+            clutchTorque: ptRes.T_clutch,
+            clutchSlipRPM: ptRes.slipRPM,
+            clutchSlipPower: ptRes.clutchSlipPower,
+            launchHeatJ: this.launchHeatJ,
             deltas
           }
         };
       }
 
       stepRK4(state, inputs, dt) {
-        this.updateGearbox(state[3], inputs.throttlePct);
+        this.updateGearbox(state[3], inputs.throttlePct, dt);
 
         const add = (a, b, s) => a.map((v, i) => v + b[i] * s);
         const k1 = this.derivatives(state, inputs);
@@ -1342,12 +2088,18 @@ maxHandwheelRad = 9.4248
         const nextState = state.map((v, i) =>
           v + (dt / 6) * (k1.dState[i] + 2 * k2.dState[i] + 2 * k3.dState[i] + k4.dState[i])
         );
+        nextState[16] = Math.max(0, nextState[16]);
+        this.launchHeatJ += (k1.telemetry.clutchSlipPower || 0) * dt;
+        k1.telemetry.launchHeatJ = this.launchHeatJ;
         return { state: nextState, telemetry: k1.telemetry };
       }
     }
 
     // ========================================================================
-    // 4. DRIVER CONTROLLER (Station-Based Pure Pursuit P/PD + Speed PI)
+    // 4. DRIVER CONTROLLER (Inertia-Scaled Smooth Pure Pursuit + Speed PI)
+    // ========================================================================
+    // ========================================================================
+    // 4. DRIVER CONTROLLER (Yaw-Damped Pure Pursuit + Multi-Point Speed PI)
     // ========================================================================
     class DriverController {
       constructor(roadText, driverText, config = {}) {
@@ -1361,11 +2113,13 @@ maxHandwheelRad = 9.4248
         this.cfg = {
           wheelbase: 2.70,
           steerRatio: 15.0,
+          yawInertia: 2600,
           lookaheadMin: 6.0,
           lookaheadGain: 0.45,
-          speedPreviewDist: 10.0,
-          kpSteer: 1.0,
-          kdSteer: 0.0,
+          speedPreviewDist: 28.0,
+          kpSteer: 0.88,
+          kdSteer: 0.04,
+          kdYaw: 0.14,
           kpSpeed: 18.0,
           kiSpeed: 3.0,
           maxHandwheelRad: 9.42,
@@ -1375,6 +2129,7 @@ maxHandwheelRad = 9.4248
 
         this.speedIntegral = 0;
         this.prevLatError = 0;
+        this.filteredHandwheel = 0;
       }
 
       parseColumns(text, keys) {
@@ -1480,15 +2235,16 @@ maxHandwheelRad = 9.4248
       }
 
       update(state, dt) {
-        const [X, Y, psi, vx] = state;
+        const [X, Y, psi, vx, vy, r] = state;
         const { station, latError, roadZ, gradeRad } = this.findCurrentStation(X, Y);
 
-        const Ld = this.cfg.lookaheadMin + this.cfg.lookaheadGain * Math.max(0, vx);
+        // 1. Scale lookahead higher for low-Izz agile cars (FSAE) to prevent turn-in overshoot
+        const agilityScale = Math.max(1.0, Math.min(1.65, Math.pow(1500 / Math.max(120, this.cfg.yawInertia), 0.22)));
+        const Ld = (this.cfg.lookaheadMin + this.cfg.lookaheadGain * Math.max(0, vx)) * agilityScale;
         const targetStation = station + Ld;
         const roadPt = this.sampleRoadAtStation(targetStation);
         const profTarget = this.sampleProfileAtStation(targetStation);
 
-        // Apply goal_lateral_offset along ISO left normal (-sin(psi), +cos(psi))
         const targetX = roadPt.X - profTarget.offset * Math.sin(roadPt.psi);
         const targetY = roadPt.Y + profTarget.offset * Math.cos(roadPt.psi);
 
@@ -1504,15 +2260,48 @@ maxHandwheelRad = 9.4248
         const dTrackingErr = dt > 0 ? (trackingErr - this.prevLatError) / dt : 0;
         this.prevLatError = trackingErr;
 
+        // 2. Active yaw-rate damping + sideslip counter-steer for low-inertia stability
+        const roadHere = this.sampleRoadAtStation(station);
+        const roadAhead = this.sampleRoadAtStation(station + 4.0);
+        let dPsiRoad = roadAhead.psi - roadHere.psi;
+        while (dPsiRoad > Math.PI) dPsiRoad -= 2 * Math.PI;
+        while (dPsiRoad < -Math.PI) dPsiRoad += 2 * Math.PI;
+        const pathCurvature = dPsiRoad / 4.0;
+        const desiredYawRate = Math.max(0, vx) * pathCurvature;
+        const yawRateErr = r - desiredYawRate;
+
+        const beta = Math.atan2(vy, Math.max(2.0, Math.abs(vx)));
         const deltaPP = Math.atan((2 * this.cfg.wheelbase * yVeh) / actualLdSq);
-        const roadwheelCmd = this.cfg.kpSteer * deltaPP - this.cfg.kdSteer * dTrackingErr;
-        const handwheelRad = Math.max(
+        const roadwheelCmd =
+          this.cfg.kpSteer * deltaPP -
+          this.cfg.kdSteer * dTrackingErr -
+          (this.cfg.kdYaw ?? 0.14) * yawRateErr -
+          0.35 * beta;
+
+        const rawHandwheel = Math.max(
           -this.cfg.maxHandwheelRad,
           Math.min(this.cfg.maxHandwheelRad, roadwheelCmd * this.cfg.steerRatio)
         );
 
-        const profSpeed = this.sampleProfileAtStation(station + this.cfg.speedPreviewDist);
-        const speedErr = profSpeed.v_goal - vx;
+        const alphaSteer = dt > 0 ? (dt / (0.045 + dt)) : 1.0;
+        this.filteredHandwheel += alphaSteer * (rawHandwheel - this.filteredHandwheel);
+        const handwheelRad = this.filteredHandwheel;
+
+        // 3. Multi-point speed preview so heavy braking triggers BEFORE tight corners
+        const previewDist = Math.max(this.cfg.speedPreviewDist, Math.max(0, vx) * 1.35);
+        let vGoal = this.sampleProfileAtStation(station + previewDist).v_goal;
+        for (const frac of [0.25, 0.5, 0.75, 1.0]) {
+          const vSample = this.sampleProfileAtStation(station + previewDist * frac).v_goal;
+          if (vSample < vGoal) vGoal = vSample;
+        }
+
+        // 4. Stability traction control: cut throttle when lateral error or sideslip spikes
+        const stabilityScale = Math.max(
+          0.0,
+          1.0 - Math.max(0, Math.abs(trackingErr) - 0.6) / 1.8 - Math.max(0, Math.abs(beta) - 0.12) / 0.25
+        );
+        const effectiveVGoal = vGoal * Math.max(0.35, stabilityScale);
+        const speedErr = effectiveVGoal - vx;
 
         this.speedIntegral = Math.max(-15, Math.min(15, this.speedIntegral + speedErr * dt));
         const accelCmd = this.cfg.kpSpeed * speedErr + this.cfg.kiSpeed * this.speedIntegral;
@@ -1520,7 +2309,7 @@ maxHandwheelRad = 9.4248
         let throttlePct = 0;
         let brakePct = 0;
         if (accelCmd >= 0) {
-          throttlePct = Math.min(100, accelCmd);
+          throttlePct = Math.min(100, accelCmd * stabilityScale);
         } else {
           brakePct = Math.min(100, -accelCmd);
         }
@@ -1529,19 +2318,22 @@ maxHandwheelRad = 9.4248
           handwheelRad,
           throttlePct,
           brakePct,
-          debug: { station, latError, roadZ, gradeRad, v_goal: profSpeed.v_goal, targetX, targetY, targetZ: roadPt.Z }
+          debug: { station, latError, roadZ, gradeRad, v_goal: effectiveVGoal, targetX, targetY, targetZ: roadPt.Z }
         };
       }
     }
 
     // ========================================================================
-    // 5. SIMULATION STATE & TELEMETRY LOGGER
+    // 5. SIMULATION STATE, TOOLTIP SYNC & TELEMETRY LOGGER
     // ========================================================================
     const DT_PHYSICS = 0.002; // 500 Hz
     const DRIVER_SUBSTEPS = 10; // 50 Hz driver update
     const LOG_SUBSTEPS = 5;     // 100 Hz telemetry logging
 
-    let rawVehicleText = DEFAULT_VEHICLE_TEXT;
+    let activePresetKey = 'sedan';
+    let isCustomVehicleFile = false;
+    let customVehicleFileName = '';
+    let rawVehicleText = VEHICLE_PRESETS.sedan.text;
     let rawRoadText = DEFAULT_ROAD_TEXT;
     let rawDriverText = DEFAULT_DRIVER_TEXT;
 
@@ -1553,37 +2345,81 @@ maxHandwheelRad = 9.4248
     let isRunning = false;
     let renderSpeed = 1.0;
 
+    let clutchControlMode = 'auto';
+    let manualClutchPedalPct = 0;
+
     let currentControls = {
       handwheelRad: 0,
       throttlePct: 0,
       brakePct: 0,
+      clutchCtrl: { mode: 'auto', pedalPct: 0 },
       debug: { station: 0, latError: 0, roadZ: 0, v_goal: 0, targetX: 0, targetY: 0, targetZ: 0 }
     };
     let latestTelemetry = null;
     let telemetryLog = [];
 
-    // Helper: Convert ISO (X, Y, Z) -> Three.js (X, Z, -Y)
     function isoToThree(x, y, z) {
       return new THREE.Vector3(x, z, -y);
+    }
+
+    // Update the hover-over parameter preview & sample download label to match the active vehicle
+    function updateVehicleHoverPreview(vParams) {
+      const titleEl = document.getElementById('tooltip-vehicle-title');
+      const preEl = document.getElementById('tooltip-vehicle-preview');
+      const dlLabelEl = document.getElementById('label-download-samples');
+      if (!titleEl || !preEl) return;
+
+      const preset = VEHICLE_PRESETS[activePresetKey] || VEHICLE_PRESETS.sedan;
+      const activeLabel = isCustomVehicleFile ? customVehicleFileName : preset.name;
+      titleEl.textContent = `Active Vehicle Parameters (${activeLabel})`;
+
+      if (dlLabelEl) {
+        dlLabelEl.textContent = `Download Sample (${isCustomVehicleFile ? customVehicleFileName : preset.downloadName})`;
+      }
+
+      const clutchLine = vParams.clutchType === 'centrifugal'
+        ? `clutchType = centrifugal\nIe = ${vParams.Ie}  engageRPM = ${vParams.engageStartRPM}..${vParams.fullLockRPM}`
+        : vParams.clutchType === 'direct'
+        ? `clutchType = direct\nIe = ${vParams.Ie}`
+        : `clutchType = ${vParams.clutchType || 'friction'}\nIe = ${vParams.Ie}  launchRPM = ${vParams.launchRPM}  shiftTime = ${vParams.shiftTime}s`;
+
+      const reDisplay = Array.isArray(vParams.Re) ? vParams.Re.join(', ') : vParams.Re;
+      const gearsDisplay = Array.isArray(vParams.gearRatios) ? vParams.gearRatios.join(', ') : vParams.gearRatios;
+
+      preEl.textContent = [
+        `m = ${vParams.m} kg   ms = ${vParams.ms} kg`,
+        `Ixx = ${vParams.Ixx}  Iyy = ${vParams.Iyy}  Izz = ${vParams.Izz}`,
+        `a = ${vParams.a} m   b = ${vParams.b} m   h_cg = ${vParams.h_cg} m`,
+        `tf = ${vParams.tf} m   tr = ${vParams.tr} m   Re = ${reDisplay} m`,
+        `ks_f/r = ${vParams.ks_f} / ${vParams.ks_r} N/m`,
+        `Cx/Cy = ${vParams.Cx} / ${vParams.Cy} N   mu0 = ${vParams.mu0}`,
+        `driveType = ${vParams.driveType}   finalDrive = ${vParams.finalDrive}`,
+        `maxTorque = ${vParams.maxTorque} Nm @ ${vParams.peakTorqueRPM} rpm`,
+        `gearRatios = ${gearsDisplay}`,
+        clutchLine
+      ].join('\n');
     }
 
     function initSimulation() {
       const vParams = parseVehicleConfig(rawVehicleText);
       vehicle = new Vehicle10DOF_ISO(vParams);
 
-      // Estimate steering ratio from FL table for driver feedforward scaling
+      updateVehicleHoverPreview(vParams);
+
       const hwSample = 1.0;
-      const rwSample = interp1D(vParams.steerTableFL, hwSample);
-      const estRatio = Math.abs(rwSample) > 1e-4 ? hwSample / rwSample : 15.0;
+      const rwSample = Math.abs(interp1D(vParams.steerTableFL, hwSample));
+      const estRatio = rwSample > 1e-4 ? hwSample / rwSample : 15.0;
 
       driver = new DriverController(rawRoadText, rawDriverText, {
         wheelbase: vParams.a + vParams.b,
-        steerRatio: estRatio
+        steerRatio: estRatio,
+        yawInertia: vParams.Izz
       });
 
       const startPt = driver.sampleRoadAtStation(0);
       const startProf = driver.sampleProfileAtStation(0);
-      const v0 = Math.max(0.1, startProf.v_goal * 0.85); // Start near initial goal speed for smooth launch
+      const v0 = 0.0;
+      const omega_e0 = ((vParams.idleRPM ?? 850) * 2 * Math.PI) / 60;
 
       const startX = startPt.X - startProf.offset * Math.sin(startPt.psi);
       const startY = startPt.Y + startProf.offset * Math.cos(startPt.psi);
@@ -1596,7 +2432,8 @@ maxHandwheelRad = 9.4248
         v0 / vehicle.Re[0],
         v0 / vehicle.Re[1],
         v0 / vehicle.Re[2],
-        v0 / vehicle.Re[3]
+        v0 / vehicle.Re[3],
+        omega_e0
       ];
 
       simTime = 0;
@@ -1604,15 +2441,19 @@ maxHandwheelRad = 9.4248
       telemetryLog = [];
 
       currentControls = driver.update(simState, DT_PHYSICS * DRIVER_SUBSTEPS);
+      currentControls.clutchCtrl = { mode: clutchControlMode, pedalPct: manualClutchPedalPct };
       const initDeriv = vehicle.derivatives(simState, currentControls);
       latestTelemetry = initDeriv.telemetry;
       recordTelemetryFrame();
 
-      // Update sidebar info
-      document.getElementById('info-drivetrain').textContent = `${vParams.driveType || 'RWD'} • ${(vParams.gearRatios || []).length}-Spd`;
+      const numGears = (vParams.gearRatios || []).length;
+      const cType = vParams.clutchType || 'friction';
+      const clutchLabel = cType === 'centrifugal'
+        ? 'Centrifugal Clutch'
+        : (cType === 'direct' ? 'Direct Drive' : `${numGears}-Spd Clutch`);
+      document.getElementById('info-drivetrain').textContent = `${vParams.driveType || 'RWD'} • ${clutchLabel}`;
       document.getElementById('info-track-len').textContent = `${driver.getTotalLength().toFixed(1)} m`;
 
-      // Rebuild 3D road & vehicle geometry
       rebuildRoadMesh();
       rebuildVehicleDimensions();
       syncSceneToState(0);
@@ -1626,7 +2467,6 @@ maxHandwheelRad = 9.4248
       const dbg = currentControls.debug;
 
       telemetryLog.push({
-        // 6DOF Chassis
         time: simTime,
         station: dbg.station,
         X, Y, Z: (dbg.roadZ || 0) + vehicle.p.h_cg + zs,
@@ -1635,7 +2475,6 @@ maxHandwheelRad = 9.4248
         p: p_rate, q: q_rate, r,
         ax: t.ax, ay: t.ay, az: t.az,
         dp: t.dp, dq: t.dq, dr: t.dr,
-        // Controls & Powertrain
         handwheel_rad: currentControls.handwheelRad,
         delta_FL: t.deltas[0],
         delta_FR: t.deltas[1],
@@ -1645,17 +2484,20 @@ maxHandwheelRad = 9.4248
         brake_pct: currentControls.brakePct,
         gear: t.gear,
         engine_rpm: t.rpm,
+        clutch_engagement: t.clutchEngagement ?? 1,
+        clutch_torque_Nm: t.clutchTorque ?? 0,
+        clutch_slip_rpm: t.clutchSlipRPM ?? 0,
+        clutch_power_loss_W: t.clutchSlipPower ?? 0,
+        launch_energy_kJ: (t.launchHeatJ ?? 0) / 1000.0,
         F_drag: t.F_drag,
         h_rc_eff: t.h_rc_eff,
         h_pc_eff: t.h_pc_eff,
-        // Suspension (4 corners)
         jounce: [...t.jounce],
         djounce: [...t.djounce],
         F_susp: [...t.F_susp],
         F_jack: [...t.F_jack],
         F_pitch_jack: [...t.F_pitch_jack],
         camber: [...t.camber],
-        // Tires (4 corners)
         omega: [w0, w1, w2, w3],
         sx: [...t.sx],
         alpha: [...t.alpha],
@@ -1669,7 +2511,7 @@ maxHandwheelRad = 9.4248
     }
 
     // ========================================================================
-    // 6. THREE.JS WEBGL SCENE (GTA Chase Cam, Asphalt Road, 10-DOF Vehicle)
+    // 6. THREE.JS WEBGL SCENE
     // ========================================================================
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
@@ -1688,7 +2530,6 @@ maxHandwheelRad = 9.4248
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // Lighting
     const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x365314, 0.75);
     scene.add(hemiLight);
 
@@ -1707,7 +2548,6 @@ maxHandwheelRad = 9.4248
     scene.add(dirLight);
     scene.add(dirLight.target);
 
-    // Procedural Grass Ground Texture
     function createGrassTexture() {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
@@ -1716,14 +2556,12 @@ maxHandwheelRad = 9.4248
       ctx.fillStyle = '#3b6e28';
       ctx.fillRect(0, 0, 512, 512);
 
-      // Subtle grass blades & noise
       for (let i = 0; i < 16000; i++) {
         const x = Math.random() * 512;
         const y = Math.random() * 512;
         ctx.fillStyle = Math.random() > 0.5 ? 'rgba(74, 124, 44, 0.45)' : 'rgba(42, 82, 27, 0.45)';
         ctx.fillRect(x, y, 2, 4);
       }
-      // Faint 10m engineering reference grid
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
       ctx.lineWidth = 2;
       ctx.strokeRect(0, 0, 512, 512);
@@ -1747,18 +2585,15 @@ maxHandwheelRad = 9.4248
     groundMesh.receiveShadow = true;
     scene.add(groundMesh);
 
-    // Procedural Asphalt Road Texture (Dark asphalt + edge lines + dashed center line)
     function createAsphaltTexture() {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = 512;
       const ctx = canvas.getContext('2d');
 
-      // Dark charcoal asphalt base
       ctx.fillStyle = '#1e2229';
       ctx.fillRect(0, 0, 512, 512);
 
-      // Mineral aggregate speckle
       for (let i = 0; i < 18000; i++) {
         const x = Math.random() * 512;
         const y = Math.random() * 512;
@@ -1767,12 +2602,10 @@ maxHandwheelRad = 9.4248
         ctx.fillRect(x, y, 2, 2);
       }
 
-      // Crisp white outer shoulder lines
       ctx.fillStyle = '#e2e8f0';
       ctx.fillRect(18, 0, 10, 512);
       ctx.fillRect(484, 0, 10, 512);
 
-      // Dashed yellow centerline
       ctx.fillStyle = '#f59e0b';
       ctx.fillRect(252, 32, 8, 190);
       ctx.fillRect(252, 288, 8, 190);
@@ -1797,11 +2630,10 @@ maxHandwheelRad = 9.4248
 
       if (!driver || driver.road.length < 2) return;
 
-      // Dense sampling along road station for smooth ribbon
       const totalLen = driver.getTotalLength();
       const stepDist = 1.5;
       const numSamples = Math.max(2, Math.ceil(totalLen / stepDist) + 1);
-      const roadWidth = 9.0; // 9m two-lane proving ground road
+      const roadWidth = 9.0;
 
       const positions = [];
       const uvs = [];
@@ -1810,7 +2642,6 @@ maxHandwheelRad = 9.4248
       for (let i = 0; i < numSamples; i++) {
         const s = Math.min(totalLen, i * stepDist);
         const pt = driver.sampleRoadAtStation(s);
-        // Left normal in ISO: (-sin(psi), +cos(psi))
         const nx = -Math.sin(pt.psi);
         const ny =  Math.cos(pt.psi);
 
@@ -1847,7 +2678,6 @@ maxHandwheelRad = 9.4248
       ribbon.receiveShadow = true;
       roadGroup.add(ribbon);
 
-      // Start/Finish Gantry Arch at station = 0
       const startPt = driver.sampleRoadAtStation(0);
       const startThree = isoToThree(startPt.X, startPt.Y, startPt.Z);
       const gantry = new THREE.Group();
@@ -1868,7 +2698,7 @@ maxHandwheelRad = 9.4248
     }
 
     // ========================================================================
-    // 7. VEHICLE 3D RIG (Sprung Chassis + 4 Articulated Wheels + Force Arrows)
+    // 7. VEHICLE 3D RIG (Sedan, Open-Wheel Spaceframe, & Gas Golf Cart)
     // ========================================================================
     const vehicleRoot = new THREE.Group();
     scene.add(vehicleRoot);
@@ -1900,7 +2730,6 @@ maxHandwheelRad = 9.4248
       const hcg = p.h_cg;
       const ReMean = Array.isArray(p.Re) ? p.Re[0] : p.Re;
 
-      // Scale longitudinal, lateral, and vertical proportions to match active vehicle config
       const xMainHoop  = -0.14 * L;
       const xDashHoop  =  0.34 * L;
       const xFrontBulk =  p.a + 0.12 * L;
@@ -1911,7 +2740,6 @@ maxHandwheelRad = 9.4248
       const yFrontBay  = Math.min(0.24, p.tf * 0.17);
       const yRearBay   = Math.min(0.23, p.tr * 0.17);
 
-      // Local heights relative to CG (y=0 in chassisGroup is at h_cg above ground)
       const zGround    = -hcg;
       const zFloor     = zGround + Math.max(0.06, 0.38 * hcg);
       const zMid       = zGround + Math.max(0.24, 1.25 * hcg);
@@ -1929,7 +2757,6 @@ maxHandwheelRad = 9.4248
       const rBrace     = Math.max(0.009, 0.007 * L);
       const rHoop      = Math.max(0.015, 0.012 * L);
 
-      // Helper: ISO (x, y_left, z_up) -> Three.js local (x, z_up, -y_left)
       const pt = (x, y, z) => new THREE.Vector3(x, z, -y);
       const addSymTube = (x1, y1, z1, x2, y2, z2, r = rMain, col = frameColor) => {
         addTubeBetween3D(group, pt(x1, y1, z1), pt(x2, y2, z2), r, col);
@@ -1938,7 +2765,6 @@ maxHandwheelRad = 9.4248
         }
       };
 
-      // 1. Main Roll Hoop + Diagonal & Harness Cross-Braces
       addSymTube(xMainHoop, yCockpit, zFloor, xMainHoop, yCockpit * 0.92, zMainMid, rHoop, hoopColor);
       addSymTube(xMainHoop, yCockpit * 0.92, zMainMid, xMainHoop - 0.02 * L, yCockpit * 0.62, zMainTop, rHoop, hoopColor);
       addTubeBetween3D(group, pt(xMainHoop - 0.02 * L, yCockpit * 0.62, zMainTop), pt(xMainHoop - 0.02 * L, -yCockpit * 0.62, zMainTop), rHoop, hoopColor);
@@ -1946,12 +2772,10 @@ maxHandwheelRad = 9.4248
       addTubeBetween3D(group, pt(xMainHoop, yCockpit, zFloor), pt(xMainHoop, -yCockpit, zFloor), rMain, frameColor);
       addTubeBetween3D(group, pt(xMainHoop, yCockpit, zFloor), pt(xMainHoop, -yCockpit * 0.92, zMainMid * 0.9), rBrace, frameColor);
 
-      // 2. Front Dash Hoop
       addSymTube(xDashHoop, yDash, zFloor, xDashHoop, yDash * 0.90, zDashTop, rHoop * 0.9, hoopColor);
       addTubeBetween3D(group, pt(xDashHoop, yDash * 0.90, zDashTop), pt(xDashHoop, -yDash * 0.90, zDashTop), rHoop * 0.9, hoopColor);
       addTubeBetween3D(group, pt(xDashHoop, yDash, zFloor), pt(xDashHoop, -yDash, zFloor), rMain, frameColor);
 
-      // 3. Cockpit Side Rails, Floor X-Bracing & Side Impact Triangulation
       addSymTube(xMainHoop, yCockpit, zFloor, xDashHoop, yDash, zFloor, rMain, frameColor);
       addSymTube(xMainHoop, yCockpit * 0.96, zMid, xDashHoop, yDash * 0.94, zMid, rMain, frameColor);
       addSymTube(xMainHoop, yCockpit, zFloor, xDashHoop, yDash * 0.94, zMid, rBrace, frameColor);
@@ -1959,7 +2783,6 @@ maxHandwheelRad = 9.4248
       addTubeBetween3D(group, pt(xMainHoop, yCockpit, zFloor), pt(xDashHoop, -yDash, zFloor), rBrace, frameColor);
       addTubeBetween3D(group, pt(xMainHoop, -yCockpit, zFloor), pt(xDashHoop, yDash, zFloor), rBrace, frameColor);
 
-      // 4. Front Bulkhead Bay & Triangulation
       addSymTube(xDashHoop, yDash, zFloor, xFrontBulk, yFrontBay, zFrontBot, rMain, frameColor);
       addSymTube(xDashHoop, yDash * 0.90, zDashTop, xFrontBulk, yFrontBay, zFrontTop, rMain, frameColor);
       addSymTube(xFrontBulk, yFrontBay, zFrontBot, xFrontBulk, yFrontBay, zFrontTop, rMain, frameColor);
@@ -1969,7 +2792,6 @@ maxHandwheelRad = 9.4248
       addSymTube(xDashHoop, yDash * 0.90, zDashTop, xFrontBulk, yFrontBay, zFrontBot, rBrace, frameColor);
       addTubeBetween3D(group, pt(xFrontBulk, yFrontBay, zFrontBot), pt(xFrontBulk, -yFrontBay, zFrontTop), rBrace, frameColor);
 
-      // 5. Rear Engine/Suspension Bay & Main Hoop Rear Stays
       addSymTube(xMainHoop, yCockpit, zFloor, xRearBulk, yRearBay, zRearBot, rMain, frameColor);
       addSymTube(xMainHoop, yCockpit * 0.92, zMainMid, xRearBulk, yRearBay, zRearTop, rMain, frameColor);
       addSymTube(xRearBulk, yRearBay, zRearBot, xRearBulk, yRearBay, zRearTop, rMain, frameColor);
@@ -1979,20 +2801,16 @@ maxHandwheelRad = 9.4248
       addSymTube(xMainHoop, yCockpit, zFloor, xRearBulk, yRearBay, zRearTop, rBrace, frameColor);
       addTubeBetween3D(group, pt(xRearBulk, yRearBay, zRearBot), pt(xRearBulk, -yRearBay, zRearTop), rBrace, frameColor);
 
-      // 6. Lightweight Open-Wheel Aero Wings, Floor Belly Pan & FIA Rain/Brake Light
       const carbonMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4, metalness: 0.3 });
       const accentMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3, metalness: 0.5 });
 
-      // Undertray floor panel
       const bellyLen = (xFrontBulk - xRearBulk) * 0.94;
-      const bellyGeo = new THREE.BoxGeometry(bellyLen, 0.015, yCockpit * 1.9);
-      const bellyMesh = new THREE.Mesh(bellyGeo, carbonMat);
+      const bellyMesh = new THREE.Mesh(new THREE.BoxGeometry(bellyLen, 0.015, yCockpit * 1.9), carbonMat);
       bellyMesh.position.set(0.5 * (xFrontBulk + xRearBulk), zFloor - 0.008, 0);
       bellyMesh.castShadow = true;
       bellyMesh.receiveShadow = true;
       group.add(bellyMesh);
 
-      // Front Wing Element & Endplates
       const frontWingSpan = Math.min(p.tf * 0.95, p.tf - 0.16);
       const frontWing = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.025, frontWingSpan), accentMat);
       frontWing.position.set(xFrontBulk + 0.14, zGround + Math.max(0.08, 0.35 * ReMean), 0);
@@ -2006,7 +2824,6 @@ maxHandwheelRad = 9.4248
       fEndR.position.z = frontWingSpan * 0.5;
       group.add(fEndL, fEndR);
 
-      // Rear Wing Element, Endplates & Swan-Neck Struts
       const rearWingSpan = Math.min(p.tr * 0.88, p.tr - 0.22);
       const rearWingY = zMainTop - 0.04;
       const rearWingX = xRearBulk - 0.08;
@@ -2024,11 +2841,145 @@ maxHandwheelRad = 9.4248
 
       addSymTube(xRearBulk, yRearBay * 0.85, zRearTop, rearWingX, yRearBay * 0.85, rearWingY, rBrace, carbonMat.color);
 
-      // Center FIA Rear Brake / Rain Light
       tailLightMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, emissive: 0xdc2626, emissiveIntensity: 0.25 });
       const rainLight = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 0.09), tailLightMat);
       rainLight.position.set(xRearBulk - 0.02, 0.5 * (zRearBot + zRearTop), 0);
       group.add(rainLight);
+
+      return group;
+    }
+
+    function buildGolfCartBodyMesh(p) {
+      const group = new THREE.Group();
+      const track = Math.max(p.tf, p.tr);
+      const hcg = p.h_cg;
+      const zGround = -hcg;
+
+      const xFrontBumper = p.a + 0.34;
+      const xRearBumper  = -p.b - 0.34;
+      const bodyLen      = xFrontBumper - xRearBumper;
+      const bodyWid      = track + 0.14;
+
+      const zFloor   = zGround + 0.29;
+      const zCowlTop = zGround + 0.72;
+      const zSeat    = zGround + 0.64;
+      const zRoof    = zGround + 1.68;
+
+      const bodyPaintMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.25, roughness: 0.32 });
+      const accentTrimMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, metalness: 0.35, roughness: 0.38 });
+      const bumperMat    = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 });
+      const vinylSeatMat = new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.65 });
+      const aluStrutMat  = 0xcbd5e1;
+
+      const floorDeck = new THREE.Mesh(new THREE.BoxGeometry(bodyLen * 0.88, 0.05, bodyWid * 0.90), bumperMat);
+      floorDeck.position.set(0.5 * (xFrontBumper + xRearBumper), zFloor, 0);
+      floorDeck.castShadow = true;
+      floorDeck.receiveShadow = true;
+      group.add(floorDeck);
+
+      const fBumper = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, bodyWid * 0.96), bumperMat);
+      fBumper.position.set(xFrontBumper, zFloor + 0.03, 0);
+      fBumper.castShadow = true;
+      const rBumper = fBumper.clone();
+      rBumper.position.x = xRearBumper;
+      group.add(fBumper, rBumper);
+
+      const cowlLen = 0.64;
+      const cowlX = p.a + 0.02;
+      const frontCowl = new THREE.Mesh(new THREE.BoxGeometry(cowlLen, zCowlTop - zFloor, bodyWid * 0.92), bodyPaintMat);
+      frontCowl.position.set(cowlX, 0.5 * (zFloor + zCowlTop), 0);
+      frontCowl.castShadow = true;
+      frontCowl.receiveShadow = true;
+      group.add(frontCowl);
+
+      const accentStripe = new THREE.Mesh(new THREE.BoxGeometry(cowlLen + 0.01, 0.06, bodyWid * 0.93), accentTrimMat);
+      accentStripe.position.set(cowlX, zCowlTop - 0.07, 0);
+      group.add(accentStripe);
+
+      const dashPanel = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, bodyWid * 0.86), bumperMat);
+      dashPanel.position.set(cowlX - cowlLen * 0.45, zCowlTop - 0.04, 0);
+      group.add(dashPanel);
+
+      const pt = (x, y, z) => new THREE.Vector3(x, z, -y);
+      const ySteer = p.tf * 0.24;
+      addTubeBetween3D(group, pt(cowlX - 0.12, ySteer, zFloor + 0.06), pt(cowlX - 0.36, ySteer, zCowlTop + 0.18), 0.018, 0x334155);
+      const steerWheel = new THREE.Mesh(
+        new THREE.TorusGeometry(0.14, 0.018, 10, 24),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 })
+      );
+      steerWheel.position.set(cowlX - 0.37, zCowlTop + 0.19, -ySteer);
+      steerWheel.rotation.y = Math.PI / 2;
+      steerWheel.rotation.x = -0.55;
+      group.add(steerWheel);
+
+      const rearTubLen = 0.78;
+      const rearTubX = -p.b + 0.05;
+      const rearTub = new THREE.Mesh(new THREE.BoxGeometry(rearTubLen, zSeat - zFloor, bodyWid * 0.92), bodyPaintMat);
+      rearTub.position.set(rearTubX, 0.5 * (zFloor + zSeat), 0);
+      rearTub.castShadow = true;
+      rearTub.receiveShadow = true;
+      group.add(rearTub);
+
+      const seatCushion = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.11, bodyWid * 0.88), vinylSeatMat);
+      seatCushion.position.set(rearTubX + 0.12, zSeat + 0.055, 0);
+      seatCushion.castShadow = true;
+      group.add(seatCushion);
+
+      const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.28, bodyWid * 0.84), vinylSeatMat);
+      seatBack.position.set(rearTubX - 0.12, zSeat + 0.28, 0);
+      seatBack.castShadow = true;
+      group.add(seatBack);
+
+      const yHip = bodyWid * 0.44;
+      addTubeBetween3D(group, pt(rearTubX + 0.30, yHip, zSeat), pt(rearTubX - 0.06, yHip, zSeat + 0.16), 0.012, 0x1e293b);
+      addTubeBetween3D(group, pt(rearTubX + 0.30, -yHip, zSeat), pt(rearTubX - 0.06, -yHip, zSeat + 0.16), 0.012, 0x1e293b);
+
+      const basketMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.28, 0.22, bodyWid * 0.78),
+        new THREE.MeshStandardMaterial({ color: 0x334155, wireframe: true })
+      );
+      basketMesh.position.set(xRearBumper + 0.18, zSeat + 0.16, 0);
+      group.add(basketMesh);
+
+      const yStrut = bodyWid * 0.41;
+      const xFrontStrut = cowlX - 0.10;
+      const xRearStrut  = rearTubX - 0.16;
+      addTubeBetween3D(group, pt(xFrontStrut,  yStrut, zCowlTop - 0.02), pt(xFrontStrut - 0.08,  yStrut * 0.94, zRoof), 0.014, aluStrutMat);
+      addTubeBetween3D(group, pt(xFrontStrut, -yStrut, zCowlTop - 0.02), pt(xFrontStrut - 0.08, -yStrut * 0.94, zRoof), 0.014, aluStrutMat);
+      addTubeBetween3D(group, pt(xRearStrut,   yStrut, zSeat + 0.02),    pt(xRearStrut - 0.06,   yStrut * 0.94, zRoof), 0.014, aluStrutMat);
+      addTubeBetween3D(group, pt(xRearStrut,  -yStrut, zSeat + 0.02),    pt(xRearStrut - 0.06,  -yStrut * 0.94, zRoof), 0.014, aluStrutMat);
+
+      const windMat = new THREE.MeshStandardMaterial({
+        color: 0xe0f2fe,
+        transparent: true,
+        opacity: 0.32,
+        roughness: 0.1,
+        metalness: 0.1
+      });
+      const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.015, (zRoof - zCowlTop) * 0.88, bodyWid * 0.80), windMat);
+      windshield.position.set(xFrontStrut - 0.04, 0.5 * (zCowlTop + zRoof), 0);
+      windshield.rotation.z = 0.08;
+      group.add(windshield);
+
+      const roofLen = (xFrontStrut - xRearStrut) + 0.42;
+      const roofTop = new THREE.Mesh(new THREE.BoxGeometry(roofLen, 0.045, bodyWid * 0.92), bodyPaintMat);
+      roofTop.position.set(0.5 * (xFrontStrut + xRearStrut) - 0.04, zRoof + 0.02, 0);
+      roofTop.castShadow = true;
+      group.add(roofTop);
+
+      const headMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 0.9 });
+      const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.09, 0.16), headMat);
+      hlL.position.set(cowlX + cowlLen * 0.502, zFloor + 0.24, -bodyWid * 0.30);
+      const hlR = hlL.clone();
+      hlR.position.z = bodyWid * 0.30;
+      group.add(hlL, hlR);
+
+      tailLightMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, emissive: 0xdc2626, emissiveIntensity: 0.25 });
+      const tlL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.14), tailLightMat);
+      tlL.position.set(rearTubX - rearTubLen * 0.502, zFloor + 0.22, -bodyWid * 0.34);
+      const tlR = tlL.clone();
+      tlR.position.z = bodyWid * 0.34;
+      group.add(tlL, tlR);
 
       return group;
     }
@@ -2038,7 +2989,6 @@ maxHandwheelRad = 9.4248
       const bodyLen = L + 1.55;
       const bodyWid = track + 0.24;
 
-      // Main lower body shell (metallic electric blue)
       const paintMat = new THREE.MeshStandardMaterial({
         color: 0x1d4ed8,
         metalness: 0.55,
@@ -2050,7 +3000,6 @@ maxHandwheelRad = 9.4248
       lowerBody.receiveShadow = true;
       group.add(lowerBody);
 
-      // Cabin greenhouse
       const glassMat = new THREE.MeshStandardMaterial({
         color: 0x0f172a,
         metalness: 0.85,
@@ -2061,14 +3010,12 @@ maxHandwheelRad = 9.4248
       cabin.castShadow = true;
       group.add(cabin);
 
-      // Rear aerodynamic wing
       const carbonMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4 });
       const wing = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.06, bodyWid * 0.92), carbonMat);
       wing.position.set(-bodyLen * 0.46, 0.46, 0);
       wing.castShadow = true;
       group.add(wing);
 
-      // Headlights (+X front)
       const headMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 0.9 });
       const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.32), headMat);
       hlL.position.set(bodyLen * 0.501, 0.12, -bodyWid * 0.32);
@@ -2076,7 +3023,6 @@ maxHandwheelRad = 9.4248
       hlR.position.z = bodyWid * 0.32;
       group.add(hlL, hlR);
 
-      // Brake / Tail Lights (-X rear)
       tailLightMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, emissive: 0xdc2626, emissiveIntensity: 0.25 });
       const tlL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.36), tailLightMat);
       tlL.position.set(-bodyLen * 0.501, 0.14, -bodyWid * 0.32);
@@ -2087,7 +3033,6 @@ maxHandwheelRad = 9.4248
       return group;
     }
 
-    // 4 Corner Wheel Nodes: steerGroup (yaw) -> spinMesh (rolling rotation)
     const wheelNodes = [];
     const tireForceArrows = [];
 
@@ -2100,7 +3045,6 @@ maxHandwheelRad = 9.4248
 
       wheelNodes.push({ steerPivot, spinGroup, spinAngle: 0 });
 
-      // Lateral (Fy) & Longitudinal (Fx) Component Arrows per tire
       const arrowFy = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(), 1, 0x38bdf8, 0.28, 0.18);
       const arrowFx = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0),  new THREE.Vector3(), 1, 0xf59e0b, 0.28, 0.18);
       scene.add(arrowFy, arrowFx);
@@ -2109,21 +3053,20 @@ maxHandwheelRad = 9.4248
 
     function createDefaultWheelMesh(Re) {
       const group = new THREE.Group();
-      const tireWidth = 0.24;
+      const tireWidth = Math.min(0.24, Re * 0.85);
       const tireGeo = new THREE.CylinderGeometry(Re, Re, tireWidth, 28);
-      tireGeo.rotateX(Math.PI / 2); // Align cylinder axis along Z (lateral axle)
+      tireGeo.rotateX(Math.PI / 2);
       const tireMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.78 });
       const tireMesh = new THREE.Mesh(tireGeo, tireMat);
       tireMesh.castShadow = true;
       group.add(tireMesh);
 
-      // Alloy rim + contrasting spoke bar so rotation & wheel lockup are clearly visible
-      const rimGeo = new THREE.CylinderGeometry(Re * 0.64, Re * 0.64, tireWidth + 0.01, 18);
+      const rimGeo = new THREE.CylinderGeometry(Re * 0.62, Re * 0.62, tireWidth + 0.01, 18);
       rimGeo.rotateX(Math.PI / 2);
       const rimMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.25 });
       group.add(new THREE.Mesh(rimGeo, rimMat));
 
-      const spokeGeo = new THREE.BoxGeometry(Re * 1.15, 0.045, tireWidth + 0.02);
+      const spokeGeo = new THREE.BoxGeometry(Re * 1.12, 0.04, tireWidth + 0.02);
       const spokeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
       group.add(new THREE.Mesh(spokeGeo, spokeMat));
 
@@ -2134,7 +3077,6 @@ maxHandwheelRad = 9.4248
       if (!vehicle) return;
       const p = vehicle.p;
 
-      // Clear chassisGroup
       while (chassisGroup.children.length > 0) {
         chassisGroup.remove(chassisGroup.children[0]);
       }
@@ -2143,11 +3085,12 @@ maxHandwheelRad = 9.4248
         chassisGroup.add(customBodyMesh);
       } else if (bodyStyleMode === 'spaceframe') {
         chassisGroup.add(buildSpaceframeBodyMesh(p));
+      } else if (bodyStyleMode === 'golfcart') {
+        chassisGroup.add(buildGolfCartBodyMesh(p));
       } else {
         chassisGroup.add(buildDefaultBodyMesh(p.a + p.b, Math.max(p.tf, p.tr)));
       }
 
-      // Rebuild wheels
       for (let i = 0; i < 4; i++) {
         const { spinGroup } = wheelNodes[i];
         while (spinGroup.children.length > 0) {
@@ -2167,7 +3110,6 @@ maxHandwheelRad = 9.4248
       }
     }
 
-    // Pure Pursuit Target Sphere Marker
     const ppTargetMesh = new THREE.Mesh(
       new THREE.SphereGeometry(0.32, 16, 16),
       new THREE.MeshBasicMaterial({ color: 0x10b981 })
@@ -2207,7 +3149,7 @@ maxHandwheelRad = 9.4248
       lastUserDragTime = performance.now();
     });
     renderer.domElement.addEventListener('wheel', (e) => {
-      userZoomDist = Math.max(3.5, Math.min(35.0, userZoomDist + e.deltaY * 0.006));
+      userZoomDist = Math.max(2.5, Math.min(35.0, userZoomDist + e.deltaY * 0.006));
     }, { passive: true });
 
     // ========================================================================
@@ -2220,33 +3162,24 @@ maxHandwheelRad = 9.4248
       const omegas = [w0, w1, w2, w3];
       const roadZ = currentControls.debug.roadZ || 0;
 
-      // Position vehicleRoot on road surface at CG planar location (X, Y)
       const rootPos = isoToThree(X, Y, roadZ);
       vehicleRoot.position.copy(rootPos);
-      // ISO +psi (CCW about +Z up) == Three.js +rotation.y (CCW about +Y up)
       vehicleRoot.rotation.set(0, psi, 0);
 
-      // Sprung mass chassis position & attitude (ISO: +z up, +phi roll right, +theta pitch nose down)
-      // In Three.js local vehicle frame (+X fwd, +Y up, +Z right):
-      // Roll right (+phi) -> rotation.x = +phi
-      // Pitch nose down (+theta) -> rotation.z = -theta
       chassisGroup.position.set(0, vehicle.p.h_cg + zs, 0);
       chassisGroup.rotation.order = 'YXZ';
       chassisGroup.rotation.set(phi, 0, -theta);
 
-      // Brake light glow
       if (tailLightMat) {
         const braking = currentControls.brakePct > 2.0;
         tailLightMat.emissiveIntensity = braking ? 2.4 : 0.25;
       }
 
-      // 4 Wheels: stay planted on ground at height Re_i, steer around Y, camber around X, spin around Z
       const showForces = document.getElementById('chk-show-forces').checked;
 
-      // Chassis longitudinal (+X fwd) and lateral (+Y left -> -Z Three.js) unit vectors in world space
       const lonUnit = new THREE.Vector3(Math.cos(psi), 0, -Math.sin(psi));
       const latUnit = new THREE.Vector3(-Math.sin(psi), 0, -Math.cos(psi));
-      const forceScale = 1.0 / 700.0; // 1.0 m per 700 N for clear visibility at all speeds
+      const forceScale = 1.0 / Math.max(200, vehicle.p.m * 0.45);
       const halfTireWidth = 0.14;
 
       for (let i = 0; i < 4; i++) {
@@ -2260,18 +3193,15 @@ maxHandwheelRad = 9.4248
         const cx_eff = c.x + dx_wheel;
         const cy_eff = Math.sign(c.y) * (Math.abs(c.y) + dy_cp);
 
-        // ISO (x, y) -> Three.js local (x, y_height, -y)
         node.steerPivot.position.set(cx_eff, Re_i, -cy_eff);
         node.steerPivot.rotation.order = 'YXZ';
         const camberRoad = latestTelemetry.camber ? latestTelemetry.camber[i] : 0;
         const visualCamberX = c.y > 0 ? camberRoad : -camberRoad;
         node.steerPivot.rotation.set(visualCamberX, latestTelemetry.deltas[i], 0);
 
-        // Spin around local Z axis: forward roll (+omega) rotates top of wheel toward +X (-rotation.z)
         node.spinAngle -= omegas[i] * dtVisual;
         node.spinGroup.rotation.z = node.spinAngle;
 
-        // Tire force component arrows (originating cleanly at outer tire edge so never occluded by wheel mesh)
         const arrows = tireForceArrows[i];
         if (!showForces) {
           arrows.arrowFy.visible = false;
@@ -2280,8 +3210,7 @@ maxHandwheelRad = 9.4248
           const wheelCenterWorld = new THREE.Vector3();
           node.steerPivot.getWorldPosition(wheelCenterWorld);
 
-          // Offset anchor outboard to the outer sidewall edge + ground contact height so arrows clear the tire
-          const outboardSign = Math.sign(c.y); // +1 for Left wheels (+Y ISO), -1 for Right wheels (-Y ISO)
+          const outboardSign = Math.sign(c.y);
           const baseAnchor = wheelCenterWorld.clone()
             .addScaledVector(latUnit, outboardSign * (halfTireWidth + 0.05));
           baseAnchor.y = roadZ + 0.14;
@@ -2289,8 +3218,7 @@ maxHandwheelRad = 9.4248
           const Fy_b = latestTelemetry.Fy_body[i];
           const Fx_b = latestTelemetry.Fx_body[i];
 
-          // 1. Lateral Component Arrow (Fy_body)
-          if (Math.abs(Fy_b) > 25) {
+          if (Math.abs(Fy_b) > 15) {
             arrows.arrowFy.visible = true;
             const latDir = latUnit.clone();
             if (Fy_b < 0) latDir.negate();
@@ -2304,8 +3232,7 @@ maxHandwheelRad = 9.4248
             arrows.arrowFy.visible = false;
           }
 
-          // 2. Longitudinal Component Arrow (Fx_body)
-          if (Math.abs(Fx_b) > 25) {
+          if (Math.abs(Fx_b) > 15) {
             arrows.arrowFx.visible = true;
             const lonDir = lonUnit.clone();
             if (Fx_b < 0) lonDir.negate();
@@ -2321,7 +3248,6 @@ maxHandwheelRad = 9.4248
         }
       }
 
-      // Pure Pursuit lookahead sphere
       const showTarget = document.getElementById('chk-show-target').checked;
       ppTargetMesh.visible = showTarget;
       if (showTarget) {
@@ -2329,12 +3255,10 @@ maxHandwheelRad = 9.4248
         ppTargetMesh.position.copy(isoToThree(dbg.targetX, dbg.targetY, (dbg.targetZ || 0) + 0.25));
       }
 
-      // Keep directional shadow frustum centered on vehicle
       dirLight.position.set(rootPos.x + 50, rootPos.y + 100, rootPos.z + 60);
       dirLight.target.position.copy(rootPos);
       dirLight.target.updateMatrixWorld();
 
-      // Camera positioning
       updateCamera(rootPos, psi, vx, dtVisual);
     }
 
@@ -2355,9 +3279,7 @@ maxHandwheelRad = 9.4248
         return;
       }
 
-      // GTA Chase Cam or Free Orbit
       if (cameraMode === 'chase' && !isDraggingCam && performance.now() - lastUserDragTime > 2200) {
-        // Gently auto-center behind vehicle when driving
         userOrbitYaw *= Math.exp(-3.5 * Math.max(0.016, dtVisual));
       }
 
@@ -2393,7 +3315,7 @@ maxHandwheelRad = 9.4248
     }
 
     // ========================================================================
-    // 10. HUD & SIMULATION LOOP (Decoupled 500Hz RK4 + 60Hz WebGL Render)
+    // 10. HUD & SIMULATION LOOP
     // ========================================================================
     function updateHUD() {
       if (!simState || !latestTelemetry) return;
@@ -2406,6 +3328,8 @@ maxHandwheelRad = 9.4248
       document.getElementById('hud-goal-speed').textContent = (dbg.v_goal || 0).toFixed(1);
       document.getElementById('hud-gear').textContent = latestTelemetry.gear;
       document.getElementById('hud-rpm').textContent = Math.round(latestTelemetry.rpm);
+      document.getElementById('hud-clutch-lock').textContent = Math.round((latestTelemetry.clutchEngagement ?? 1) * 100);
+      document.getElementById('hud-clutch-pwr').textContent = ((latestTelemetry.clutchSlipPower ?? 0) / 1000).toFixed(1);
       document.getElementById('hud-ay').textContent = (latestTelemetry.ay / 9.81).toFixed(2);
       document.getElementById('hud-yaw').textContent = (r * 57.2958).toFixed(1);
       document.getElementById('hud-roll').textContent = (phi * 57.2958).toFixed(2);
@@ -2421,7 +3345,6 @@ maxHandwheelRad = 9.4248
       document.getElementById('hud-brake-bar').style.width = `${brk}%`;
       document.getElementById('hud-samples').textContent = `${telemetryLog.length} rows`;
 
-      // Update 4-corner Tire Grip Utilization (% mu*Fz) readout
       const sats = latestTelemetry.sat || [0, 0, 0, 0];
       for (let i = 0; i < 4; i++) {
         const el = document.getElementById(`hud-grip-${i}`);
@@ -2455,7 +3378,7 @@ maxHandwheelRad = 9.4248
 
         let substepsToRun = 0;
         if (renderSpeed === 'max') {
-          substepsToRun = 75; // 75 * 0.002s = 0.15s sim time per render frame (~9x real-time at 60fps)
+          substepsToRun = 75;
         } else {
           physicsAccumulator += dtWall * Number(renderSpeed);
           substepsToRun = Math.floor(physicsAccumulator / DT_PHYSICS);
@@ -2467,6 +3390,7 @@ maxHandwheelRad = 9.4248
           if (stepCounter % DRIVER_SUBSTEPS === 0) {
             currentControls = driver.update(simState, DT_PHYSICS * DRIVER_SUBSTEPS);
           }
+          currentControls.clutchCtrl = { mode: clutchControlMode, pedalPct: manualClutchPedalPct };
 
           const stepRes = vehicle.stepRK4(simState, currentControls, DT_PHYSICS);
           simState = stepRes.state;
@@ -2479,7 +3403,6 @@ maxHandwheelRad = 9.4248
             recordTelemetryFrame();
           }
 
-          // Check end-of-road completion
           if (currentControls.debug.station >= totalRoadLen - 1.5) {
             if (loopTrack) {
               const startPt = driver.sampleRoadAtStation(0);
@@ -2536,6 +3459,32 @@ maxHandwheelRad = 9.4248
       showToast('Simulation state & telemetry reset to t = 0.00s');
     });
 
+    // Unified Vehicle Preset Switching (Updates 3D Body Style + Parameters + Hover Menu + Sample Download)
+    document.getElementById('select-vehicle-preset').addEventListener('change', (e) => {
+      const key = e.target.value;
+      const preset = VEHICLE_PRESETS[key];
+      if (!preset) return;
+
+      activePresetKey = key;
+      isCustomVehicleFile = false;
+      customVehicleFileName = '';
+      rawVehicleText = preset.text;
+      bodyStyleMode = preset.bodyStyle;
+      customBodyMesh = null;
+
+      document.getElementById('filename-body-mesh').textContent = '.obj / .stl';
+      document.getElementById('filename-vehicle').textContent = preset.filename;
+      const statusEl = document.getElementById('status-vehicle');
+      statusEl.textContent = 'Preset';
+      statusEl.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400';
+
+      userZoomDist = key === 'sedan' ? 7.8 : 5.4;
+
+      setRunningState(false);
+      initSimulation();
+      showToast(`Loaded ${preset.name} preset (3D body & parameters updated).`);
+    });
+
     document.getElementById('select-speed').addEventListener('change', (e) => {
       renderSpeed = e.target.value;
       physicsAccumulator = 0;
@@ -2545,12 +3494,19 @@ maxHandwheelRad = 9.4248
       cameraMode = e.target.value;
     });
 
-    document.getElementById('select-body-style').addEventListener('change', (e) => {
-      bodyStyleMode = e.target.value;
-      customBodyMesh = null;
-      document.getElementById('filename-body-mesh').textContent = '.obj / .stl';
-      rebuildVehicleDimensions();
-      showToast(`Switched vehicle body style to ${bodyStyleMode === 'spaceframe' ? 'Open-Wheel Spaceframe' : 'Passenger Sedan'}`);
+    document.getElementById('select-clutch-mode').addEventListener('change', (e) => {
+      clutchControlMode = e.target.value;
+      const box = document.getElementById('manual-clutch-box');
+      if (clutchControlMode === 'manual') {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('slider-manual-clutch').addEventListener('input', (e) => {
+      manualClutchPedalPct = Number(e.target.value) || 0;
+      document.getElementById('val-manual-clutch').textContent = `${manualClutchPedalPct}%`;
     });
 
     document.getElementById('btn-toggle-drawer').addEventListener('click', () => {
@@ -2630,7 +3586,6 @@ maxHandwheelRad = 9.4248
     // DRAGGABLE & COLLAPSIBLE FLOATING PANELS
     // ========================================================================
     function initDraggableAndCollapsiblePanels() {
-      // 1. Collapse / Expand buttons
       document.querySelectorAll('[data-collapse-target]').forEach((btn) => {
         btn.addEventListener('pointerdown', (e) => e.stopPropagation());
         btn.addEventListener('click', (e) => {
@@ -2643,7 +3598,6 @@ maxHandwheelRad = 9.4248
         });
       });
 
-      // 2. Draggable panel headers
       let activePanel = null;
       let dragOffsetX = 0;
       let dragOffsetY = 0;
@@ -2657,7 +3611,6 @@ maxHandwheelRad = 9.4248
           if (!panel) return;
 
           const rect = panel.getBoundingClientRect();
-          // Convert bottom/right anchored panels into explicit top/left pixel coordinates
           panel.style.left = `${rect.left}px`;
           panel.style.top = `${rect.top}px`;
           panel.style.width = `${rect.width}px`;
@@ -2691,7 +3644,6 @@ maxHandwheelRad = 9.4248
         handle.addEventListener('pointercancel', stopDrag);
       });
 
-      // 3. Explicit corner resize handles (both width & height)
       let resizingPanel = null;
       let startX = 0, startY = 0, startW = 0, startH = 0;
 
@@ -2767,8 +3719,10 @@ maxHandwheelRad = 9.4248
       });
     }
 
-    bindTextFileUpload('input-vehicle', 'filename-vehicle', 'status-vehicle', (text) => {
+    bindTextFileUpload('input-vehicle', 'filename-vehicle', 'status-vehicle', (text, fileName) => {
       rawVehicleText = text;
+      isCustomVehicleFile = true;
+      customVehicleFileName = fileName;
     });
 
     bindTextFileUpload('input-road', 'filename-road', 'status-road', (text) => {
@@ -2779,7 +3733,6 @@ maxHandwheelRad = 9.4248
       rawDriverText = text;
     });
 
-    // Helper: Parse .OBJ or .STL mesh into a single merged THREE.BufferGeometry
     function loadGeometryFromFile(file, callback) {
       const ext = file.name.split('.').pop().toLowerCase();
       const reader = new FileReader();
@@ -2876,7 +3829,6 @@ maxHandwheelRad = 9.4248
       });
     });
 
-    // Helper: Trigger Browser File Download
     function triggerDownload(filename, content, mime = 'text/csv;charset=utf-8;') {
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
@@ -2889,12 +3841,14 @@ maxHandwheelRad = 9.4248
       URL.revokeObjectURL(url);
     }
 
-    // Download Sample Input .txt Templates
+    // Download Active Vehicle Preset (or Custom File), Road & Driver Input Files
     document.getElementById('btn-download-samples').addEventListener('click', () => {
-      triggerDownload('default_vehicle.txt', DEFAULT_VEHICLE_TEXT, 'text/plain;charset=utf-8;');
-      setTimeout(() => triggerDownload('default_road.txt', DEFAULT_ROAD_TEXT, 'text/plain;charset=utf-8;'), 200);
-      setTimeout(() => triggerDownload('default_driver.txt', DEFAULT_DRIVER_TEXT, 'text/plain;charset=utf-8;'), 400);
-      showToast('Downloaded default_vehicle.txt, default_road.txt & default_driver.txt');
+      const preset = VEHICLE_PRESETS[activePresetKey] || VEHICLE_PRESETS.sedan;
+      const vehDownloadName = isCustomVehicleFile ? customVehicleFileName : preset.downloadName;
+      triggerDownload(vehDownloadName, rawVehicleText, 'text/plain;charset=utf-8;');
+      setTimeout(() => triggerDownload('default_road.txt', rawRoadText, 'text/plain;charset=utf-8;'), 200);
+      setTimeout(() => triggerDownload('default_driver.txt', rawDriverText, 'text/plain;charset=utf-8;'), 400);
+      showToast(`Downloaded ${vehDownloadName}, default_road.txt & default_driver.txt`);
     });
 
     // CSV Builders for Telemetry Export
@@ -2904,7 +3858,9 @@ maxHandwheelRad = 9.4248
         'vx_mps', 'vy_mps', 'vz_mps', 'p_radps', 'q_radps', 'r_radps',
         'ax_mps2', 'ay_mps2', 'az_mps2', 'dp_radps2', 'dq_radps2', 'dr_radps2',
         'handwheel_rad', 'delta_FL_rad', 'delta_FR_rad', 'delta_RL_rad', 'delta_RR_rad',
-        'throttle_pct', 'brake_pct', 'gear', 'engine_rpm', 'F_drag_N', 'h_rc_eff_m', 'h_pc_eff_m'
+        'throttle_pct', 'brake_pct', 'gear', 'engine_rpm',
+        'clutch_engagement', 'clutch_torque_Nm', 'clutch_slip_rpm', 'clutch_power_loss_W', 'launch_energy_kJ',
+        'F_drag_N', 'h_rc_eff_m', 'h_pc_eff_m'
       ].join(',');
 
       const rows = telemetryLog.map(d => [
@@ -2917,7 +3873,10 @@ maxHandwheelRad = 9.4248
         d.handwheel_rad.toFixed(5),
         d.delta_FL.toFixed(5), d.delta_FR.toFixed(5), d.delta_RL.toFixed(5), d.delta_RR.toFixed(5),
         d.throttle_pct.toFixed(2), d.brake_pct.toFixed(2),
-        d.gear, d.engine_rpm.toFixed(1), d.F_drag.toFixed(2), d.h_rc_eff.toFixed(4), d.h_pc_eff.toFixed(4)
+        d.gear, d.engine_rpm.toFixed(1),
+        d.clutch_engagement.toFixed(4), d.clutch_torque_Nm.toFixed(2), d.clutch_slip_rpm.toFixed(1),
+        d.clutch_power_loss_W.toFixed(1), d.launch_energy_kJ.toFixed(4),
+        d.F_drag.toFixed(2), d.h_rc_eff.toFixed(4), d.h_pc_eff.toFixed(4)
       ].join(','));
 
       return [header, ...rows].join('\n');
@@ -2977,7 +3936,6 @@ maxHandwheelRad = 9.4248
       return [header, ...rows].join('\n');
     }
 
-    // Export Modal Controls
     const exportModal = document.getElementById('export-modal');
     document.getElementById('btn-download-data').addEventListener('click', () => {
       document.getElementById('modal-sample-count').textContent = telemetryLog.length;
@@ -3007,7 +3965,6 @@ maxHandwheelRad = 9.4248
       showToast('Exported sim_chassis_6dof.csv, sim_suspension.csv & sim_tires.csv');
     });
 
-    // Handle Window Resize
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
@@ -3015,7 +3972,7 @@ maxHandwheelRad = 9.4248
     });
 
     // ========================================================================
-    // 12. CLIENT-SIDE VIDEO RECORDING (MediaRecorder + Optional HUD Burn-In)
+    // 12. CLIENT-SIDE VIDEO RECORDING
     // ========================================================================
     let mediaRecorder = null;
     let recordedChunks = [];
@@ -3046,11 +4003,10 @@ maxHandwheelRad = 9.4248
       const [X, Y, psi, vx, vy, r, zs, phi, theta] = simState;
       const dbg = currentControls.debug;
 
-      // Top-left compact engineering watermark
       ctx.save();
       ctx.fillStyle = 'rgba(11, 15, 25, 0.78)';
       ctx.beginPath();
-      ctx.roundRect(16, 16, 335, 34, 8);
+      ctx.roundRect(16, 16, 365, 34, 8);
       ctx.fill();
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
       ctx.lineWidth = 1;
@@ -3063,7 +4019,6 @@ maxHandwheelRad = 9.4248
       ctx.font = '12px "JetBrains Mono", monospace';
       ctx.fillText(`| t=${simTime.toFixed(2)}s  s=${dbg.station.toFixed(1)}m`, 172, 37);
 
-      // Bottom telemetry strip
       const barH = 44;
       const barY = h - barH - 16;
       ctx.fillStyle = 'rgba(11, 15, 25, 0.82)';
@@ -3075,17 +4030,18 @@ maxHandwheelRad = 9.4248
 
       const ayG = (latestTelemetry.ay / 9.81).toFixed(2);
       const rollDeg = (phi * 57.2958).toFixed(2);
-      const steerDeg = (currentControls.handwheelRad * 57.2958).toFixed(1);
+      const clutchPct = Math.round((latestTelemetry.clutchEngagement ?? 1) * 100);
+      const slipKW = ((latestTelemetry.clutchSlipPower ?? 0) / 1000).toFixed(1);
       const gripPcts = latestTelemetry.sat
         ? latestTelemetry.sat.map(u => `${Math.round(u * 100)}%`).join('/')
         : '0%/0%/0%/0%';
 
       const summary =
         `Vx: ${vx.toFixed(1)}/${(dbg.v_goal || 0).toFixed(1)} m/s   ` +
-        `Gear: G${latestTelemetry.gear} @ ${Math.round(latestTelemetry.rpm)} rpm   ` +
-        `Ay: ${ayG}g   Roll: ${rollDeg} deg   Steer: ${steerDeg} deg   ` +
-        `Thr: ${Math.round(currentControls.throttlePct)}%  Brk: ${Math.round(currentControls.brakePct)}%   ` +
-        `Tire Grip: ${gripPcts}`;
+        `G${latestTelemetry.gear} @ ${Math.round(latestTelemetry.rpm)} rpm   ` +
+        `Clutch: ${clutchPct}% (${slipKW}kW)   ` +
+        `Ay: ${ayG}g  Roll: ${rollDeg}°   ` +
+        `Grip: ${gripPcts}`;
 
       ctx.fillStyle = '#f1f5f9';
       ctx.font = '600 12px "JetBrains Mono", monospace';
@@ -3158,7 +4114,6 @@ maxHandwheelRad = 9.4248
       mediaRecorder.start(250);
       recStartTime = performance.now();
 
-      // Update UI button to active recording state
       const btn = document.getElementById('btn-record-video');
       const dot = document.getElementById('rec-dot');
       const label = document.getElementById('label-record');
