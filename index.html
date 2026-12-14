@@ -323,18 +323,15 @@
         </label>
         <!-- Hover Format Tooltip -->
         <div class="tooltip-popover">
-          <div class="font-bold text-emerald-300 mb-1">Driver Gains & Speed Profile (.txt)</div>
-          <p class="text-slate-300 mb-1.5">Optional Pure Pursuit / PI gains at top, followed by <code class="text-emerald-300">[SPEED_PROFILE]</code>:</p>
-          <pre class="bg-slate-950 p-2 rounded text-[10px] mono text-slate-300 overflow-x-auto">lookaheadMin = 5.5
-lookaheadGain = 0.38
-kpSteer = 1.05
-kdSteer = 0.02
-kpSpeed = 24.0
-kiSpeed = 4.0
+          <div class="font-bold text-emerald-300 mb-1">Driver Gains &amp; Mode Format (.txt)</div>
+          <p class="text-slate-300 mb-1.5">Supports <code class="text-emerald-300">mode = closed_loop</code> (<code class="text-emerald-300">[SPEED_PROFILE]</code>) or <code class="text-emerald-300">mode = open_loop</code> (<code class="text-emerald-300">[OPEN_LOOP_TABLE]</code>):</p>
+          <pre class="bg-slate-950 p-2 rounded text-[10px] mono text-slate-300 overflow-x-auto">mode = closed_loop   # or open_loop
+lookaheadMin = 5.5
+kpSteer = 0.88
 
 [SPEED_PROFILE]
-# station [m], goal_speed [m/s], offset [m]
-0.0,   14.0,  0.0
+# station [m], v_goal [m/s], offset [m]
+0.0,   18.0,  0.0
 42.0,  24.0,  0.0</pre>
         </div>
       </div>
@@ -1408,6 +1405,7 @@ downshiftRPMMax = 2450
     const DEFAULT_DRIVER_TEXT = `# ============================================================================
 # default_driver.txt - Standing-Start Launch & Proving Ground Handling Profile
 # ============================================================================
+mode = closed_loop           # closed_loop | open_loop
 lookaheadMin = 5.5
 lookaheadGain = 0.38
 speedPreviewDist = 28.0
@@ -1441,6 +1439,35 @@ maxHandwheelRad = 9.4248
 455.0,  18.6,  0.0
 565.0,  18.6,  0.0
 660.0,  25.0,  0.0
+
+# ============================================================================
+# OPTIONAL OPEN-LOOP VALIDATION MODE (CarSim-Style Time-History Replay)
+# To use open-loop mode:
+#   1. Change "mode = closed_loop" at the top of this file to "mode = open_loop"
+#   2. Set "speedControl = closed_loop" (to hold constant v_goal_mps via PI)
+#      OR  "speedControl = open_loop"   (to replay raw throttle_pct & brake_pct)
+#   3. Uncomment [OPEN_LOOP_TABLE] below and supply your time-series columns.
+# ============================================================================
+# speedControl = closed_loop   # closed_loop (col 3 = v_goal_mps) | open_loop (col 3 = throttle_pct, col 4 = brake_pct)
+#
+# [OPEN_LOOP_TABLE]
+# # Example A (speedControl = closed_loop): Constant-Speed Step Steer Validation
+# # time_s, handwheel_steer_rad, v_goal_mps
+# 0.0,   0.000,  20.0
+# 1.0,   0.000,  20.0
+# 1.2,   1.571,  20.0
+# 5.0,   1.571,  20.0
+# 5.2,   0.000,  20.0
+# 7.0,   0.000,  20.0
+#
+# # Example B (speedControl = open_loop): Full DAQ Steer + Throttle/Brake Replay
+# # time_s, handwheel_steer_rad, throttle_pct, brake_pct
+# 0.0,   0.000,  65.0,   0.0
+# 2.5,   0.000,  65.0,   0.0
+# 2.8,   1.250,  35.0,   0.0
+# 5.0,   1.250,  35.0,   0.0
+# 5.3,   0.000,   0.0,  45.0
+# 7.5,   0.000,   0.0,  45.0
 `;
 
     // ========================================================================
@@ -1622,8 +1649,13 @@ maxHandwheelRad = 9.4248
         const eqIdx = line.indexOf('=');
         if (eqIdx > 0) {
           const key = line.slice(0, eqIdx).trim();
-          const num = Number(line.slice(eqIdx + 1).trim());
-          if (!isNaN(num)) cfg[key] = num;
+          const valStr = line.slice(eqIdx + 1).trim();
+          if (key === 'mode' || key === 'speedControl') {
+            cfg[key] = valStr.toLowerCase();
+          } else {
+            const num = Number(valStr);
+            if (!isNaN(num)) cfg[key] = num;
+          }
         }
       }
       return cfg;
@@ -2096,19 +2128,29 @@ maxHandwheelRad = 9.4248
     }
 
     // ========================================================================
-    // 4. DRIVER CONTROLLER (Inertia-Scaled Smooth Pure Pursuit + Speed PI)
-    // ========================================================================
-    // ========================================================================
-    // 4. DRIVER CONTROLLER (Yaw-Damped Pure Pursuit + Multi-Point Speed PI)
+    // 4. DRIVER CONTROLLER (Closed-Loop Pure Pursuit + Open-Loop Replay)
     // ========================================================================
     class DriverController {
       constructor(roadText, driverText, config = {}) {
         this.road = this.parseColumns(roadText, ['s', 'X', 'Y', 'Z']);
+        const fileCfg = parseDriverConfig(driverText);
+
+        this.mode = (fileCfg.mode || 'closed_loop').toLowerCase();
+        this.speedControl = (fileCfg.speedControl || 'closed_loop').toLowerCase();
+
         const profileBlock = driverText.includes('[SPEED_PROFILE]')
-          ? driverText.split('[SPEED_PROFILE]')[1]
+          ? driverText.split('[SPEED_PROFILE]')[1].split('[')[0]
           : driverText;
         this.profile = this.parseColumns(profileBlock, ['s', 'v_goal', 'offset']);
-        const fileCfg = parseDriverConfig(driverText);
+
+        if (this.mode === 'open_loop') {
+          const olBlock = driverText.includes('[OPEN_LOOP_TABLE]')
+            ? driverText.split('[OPEN_LOOP_TABLE]')[1].split('[')[0]
+            : driverText;
+          this.openLoopTable = this.parseTimeColumns(olBlock, ['t', 'steer', 'col3', 'brake']);
+        } else {
+          this.openLoopTable = [];
+        }
 
         this.cfg = {
           wheelbase: 2.70,
@@ -2146,6 +2188,47 @@ maxHandwheelRad = 9.4248
           })
           .filter(obj => !isNaN(obj.s))
           .sort((a, b) => a.s - b.s);
+      }
+
+      parseTimeColumns(text, keys) {
+        return text
+          .trim()
+          .split('\n')
+          .map(line => line.split('#')[0].trim())
+          .filter(line => line.length > 0 && !line.startsWith('[') && !line.includes('='))
+          .map(line => {
+            const vals = line.split(/[\s,]+/).map(Number);
+            const obj = {};
+            keys.forEach((k, idx) => (obj[k] = vals[idx] ?? 0));
+            return obj;
+          })
+          .filter(obj => !isNaN(obj.t))
+          .sort((a, b) => a.t - b.t);
+      }
+
+      getOpenLoopDuration() {
+        if (!this.openLoopTable || this.openLoopTable.length === 0) return 0;
+        return this.openLoopTable[this.openLoopTable.length - 1].t;
+      }
+
+      sampleOpenLoopAtTime(t) {
+        const tbl = this.openLoopTable;
+        if (!tbl || tbl.length === 0) return { steer: 0, col3: 0, brake: 0 };
+        if (t <= tbl[0].t) return tbl[0];
+        const last = tbl.length - 1;
+        if (t >= tbl[last].t) return tbl[last];
+
+        for (let i = 0; i < last; i++) {
+          if (t >= tbl[i].t && t <= tbl[i + 1].t) {
+            const alpha = (t - tbl[i].t) / Math.max(1e-9, tbl[i + 1].t - tbl[i].t);
+            return {
+              steer: tbl[i].steer + alpha * (tbl[i + 1].steer - tbl[i].steer),
+              col3:  tbl[i].col3  + alpha * (tbl[i + 1].col3  - tbl[i].col3),
+              brake: tbl[i].brake + alpha * (tbl[i + 1].brake - tbl[i].brake)
+            };
+          }
+        }
+        return tbl[last];
       }
 
       getTotalLength() {
@@ -2234,9 +2317,44 @@ maxHandwheelRad = 9.4248
         return { station: bestStation, latError: bestLatError, roadZ: bestZ, gradeRad: bestGradeRad };
       }
 
-      update(state, dt) {
+      update(state, dt, simTime = 0) {
         const [X, Y, psi, vx, vy, r] = state;
         const { station, latError, roadZ, gradeRad } = this.findCurrentStation(X, Y);
+
+        // Open-Loop Time-History Validation Mode (CarSim-style)
+        if (this.mode === 'open_loop') {
+          const cmd = this.sampleOpenLoopAtTime(simTime);
+          const handwheelRad = Math.max(
+            -this.cfg.maxHandwheelRad,
+            Math.min(this.cfg.maxHandwheelRad, cmd.steer)
+          );
+
+          let throttlePct = 0;
+          let brakePct = 0;
+          let vGoal = cmd.col3;
+
+          if (this.speedControl === 'open_loop') {
+            throttlePct = Math.max(0, Math.min(100, cmd.col3));
+            brakePct = Math.max(0, Math.min(100, cmd.brake));
+            vGoal = vx;
+          } else {
+            const speedErr = vGoal - vx;
+            this.speedIntegral = Math.max(-15, Math.min(15, this.speedIntegral + speedErr * dt));
+            const accelCmd = this.cfg.kpSpeed * speedErr + this.cfg.kiSpeed * this.speedIntegral;
+            if (accelCmd >= 0) {
+              throttlePct = Math.min(100, accelCmd);
+            } else {
+              brakePct = Math.min(100, -accelCmd);
+            }
+          }
+
+          return {
+            handwheelRad,
+            throttlePct,
+            brakePct,
+            debug: { station, latError, roadZ, gradeRad, v_goal: vGoal, targetX: X, targetY: Y, targetZ: roadZ }
+          };
+        }
 
         // 1. Scale lookahead higher for low-Izz agile cars (FSAE) to prevent turn-in overshoot
         const agilityScale = Math.max(1.0, Math.min(1.65, Math.pow(1500 / Math.max(120, this.cfg.yawInertia), 0.22)));
@@ -2418,11 +2536,37 @@ maxHandwheelRad = 9.4248
 
       const startPt = driver.sampleRoadAtStation(0);
       const startProf = driver.sampleProfileAtStation(0);
-      const v0 = 0.0;
-      const omega_e0 = ((vParams.idleRPM ?? 850) * 2 * Math.PI) / 60;
 
-      const startX = startPt.X - startProf.offset * Math.sin(startPt.psi);
-      const startY = startPt.Y + startProf.offset * Math.cos(startPt.psi);
+      // In open-loop constant-speed tests, initialize vehicle speed & gear to v0 at t = 0
+      let v0 = 0.0;
+      if (driver.mode === 'open_loop' && driver.speedControl === 'closed_loop') {
+        v0 = Math.max(0, driver.sampleOpenLoopAtTime(0).col3 || 0);
+      }
+
+      let omega_e0 = ((vParams.idleRPM ?? 850) * 2 * Math.PI) / 60;
+      if (v0 > 0.5) {
+        const meanRe = vehicle.Re.reduce((acc, r) => acc + r, 0) / 4;
+        const wWheel0 = v0 / meanRe;
+        const gears = vParams.gearRatios || [1.0];
+        const targetRPM = 0.55 * ((vParams.upshiftRPMMin ?? 2400) + (vParams.upshiftRPMMax ?? 6200));
+        let bestGear = 1;
+        let bestDiff = Infinity;
+        for (let gIdx = 0; gIdx < gears.length; gIdx++) {
+          const rpmCand = (wWheel0 * gears[gIdx] * vParams.finalDrive * 60) / (2 * Math.PI);
+          const diff = Math.abs(rpmCand - targetRPM);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestGear = gIdx + 1;
+          }
+        }
+        vehicle.currentGear = bestGear;
+        omega_e0 = Math.max(omega_e0, wWheel0 * gears[bestGear - 1] * vParams.finalDrive);
+        vehicle.engineRPM = (omega_e0 * 60) / (2 * Math.PI);
+      }
+
+      const startOffset = driver.mode === 'open_loop' ? 0.0 : startProf.offset;
+      const startX = startPt.X - startOffset * Math.sin(startPt.psi);
+      const startY = startPt.Y + startOffset * Math.cos(startPt.psi);
 
       simState = [
         startX, startY, startPt.psi,
@@ -2440,7 +2584,7 @@ maxHandwheelRad = 9.4248
       stepCounter = 0;
       telemetryLog = [];
 
-      currentControls = driver.update(simState, DT_PHYSICS * DRIVER_SUBSTEPS);
+      currentControls = driver.update(simState, DT_PHYSICS * DRIVER_SUBSTEPS, simTime);
       currentControls.clutchCtrl = { mode: clutchControlMode, pedalPct: manualClutchPedalPct };
       const initDeriv = vehicle.derivatives(simState, currentControls);
       latestTelemetry = initDeriv.telemetry;
@@ -2451,8 +2595,11 @@ maxHandwheelRad = 9.4248
       const clutchLabel = cType === 'centrifugal'
         ? 'Centrifugal Clutch'
         : (cType === 'direct' ? 'Direct Drive' : `${numGears}-Spd Clutch`);
-      document.getElementById('info-drivetrain').textContent = `${vParams.driveType || 'RWD'} • ${clutchLabel}`;
-      document.getElementById('info-track-len').textContent = `${driver.getTotalLength().toFixed(1)} m`;
+      const modeTag = driver.mode === 'open_loop' ? ' [Open-Loop]' : '';
+      document.getElementById('info-drivetrain').textContent = `${vParams.driveType || 'RWD'} • ${clutchLabel}${modeTag}`;
+      document.getElementById('info-track-len').textContent = driver.mode === 'open_loop'
+        ? `${driver.getOpenLoopDuration().toFixed(1)}s OL / ${driver.getTotalLength().toFixed(0)}m`
+        : `${driver.getTotalLength().toFixed(1)} m`;
 
       rebuildRoadMesh();
       rebuildVehicleDimensions();
@@ -3248,7 +3395,7 @@ maxHandwheelRad = 9.4248
         }
       }
 
-      const showTarget = document.getElementById('chk-show-target').checked;
+      const showTarget = document.getElementById('chk-show-target').checked && driver?.mode !== 'open_loop';
       ppTargetMesh.visible = showTarget;
       if (showTarget) {
         const dbg = currentControls.debug;
@@ -3374,6 +3521,8 @@ maxHandwheelRad = 9.4248
 
       if (isRunning && vehicle && driver && simState) {
         const totalRoadLen = driver.getTotalLength();
+        const isOpenLoop = driver.mode === 'open_loop';
+        const openLoopEndTime = isOpenLoop ? driver.getOpenLoopDuration() : Infinity;
         const loopTrack = document.getElementById('chk-loop-track').checked;
 
         let substepsToRun = 0;
@@ -3388,7 +3537,7 @@ maxHandwheelRad = 9.4248
 
         for (let s = 0; s < substepsToRun; s++) {
           if (stepCounter % DRIVER_SUBSTEPS === 0) {
-            currentControls = driver.update(simState, DT_PHYSICS * DRIVER_SUBSTEPS);
+            currentControls = driver.update(simState, DT_PHYSICS * DRIVER_SUBSTEPS, simTime);
           }
           currentControls.clutchCtrl = { mode: clutchControlMode, pedalPct: manualClutchPedalPct };
 
@@ -3403,7 +3552,13 @@ maxHandwheelRad = 9.4248
             recordTelemetryFrame();
           }
 
-          if (currentControls.debug.station >= totalRoadLen - 1.5) {
+          if (isOpenLoop && openLoopEndTime > 0 && simTime >= openLoopEndTime) {
+            setRunningState(false);
+            showToast(`Completed open-loop validation run (${openLoopEndTime.toFixed(2)}s). Ready to download telemetry!`);
+            break;
+          }
+
+          if (!isOpenLoop && currentControls.debug.station >= totalRoadLen - 1.5) {
             if (loopTrack) {
               const startPt = driver.sampleRoadAtStation(0);
               const startProf = driver.sampleProfileAtStation(0);
