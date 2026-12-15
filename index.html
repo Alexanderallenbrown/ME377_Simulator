@@ -116,6 +116,63 @@
     .resize-corner-grip:hover {
       color: #38bdf8;
     }
+    /* Synchronized Syntax-Highlighted Config Editor Backdrop + Transparent Textarea */
+    .code-editor-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #070b14;
+      border: 1px solid rgba(71, 85, 105, 0.75);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .code-editor-wrap:focus-within {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+    }
+    .code-editor-layer {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      padding: 14px 16px;
+      width: 100%;
+      height: 100%;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      letter-spacing: 0px;
+      tab-size: 2;
+      -moz-tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+      border: 0;
+      box-sizing: border-box;
+    }
+    #config-editor-backdrop {
+      pointer-events: none;
+      color: #f8fafc;
+      z-index: 1;
+    }
+    #config-editor-textarea {
+      background: transparent;
+      color: transparent;
+      caret-color: #38bdf8;
+      resize: none;
+      outline: none;
+      z-index: 2;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    #config-editor-textarea::selection {
+      background: rgba(56, 189, 248, 0.32);
+      color: transparent;
+    }
+    .tok-comment {
+      color: #64748b;
+    }
+    .tok-code {
+      color: #f8fafc;
+    }
   </style>
 </head>
 <body>
@@ -262,17 +319,18 @@
 
     <div id="left-drawer-body" class="p-3 flex flex-col gap-2.5 flex-1 overflow-y-auto">
 
-      <!-- 1. Vehicle Parameters Upload (With Live Active Parameter Hover Preview) -->
+      <!-- 1. Vehicle Parameters Upload & Click-to-Edit -->
       <div class="tooltip-wrapper">
         <label class="block w-full cursor-pointer rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/60 p-2.5 transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-white flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-              Upload Vehicle (.txt)
-            </span>
-            <span id="status-vehicle" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400">Preset</span>
+          <div class="flex items-center justify-between gap-1.5">
+            <button type="button" data-edit-config="vehicle" class="text-xs font-semibold text-white hover:text-sky-300 flex items-center gap-1.5 text-left transition cursor-pointer" title="Click to view & edit Vehicle parameters in-place">
+              <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+              <span class="underline decoration-sky-400/50 underline-offset-2">Upload Vehicle (.txt)</span>
+              <span class="text-[9px] font-medium px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 border border-sky-500/35">Edit</span>
+            </button>
+            <span id="status-vehicle" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400 shrink-0">Preset</span>
           </div>
-          <div class="text-[10px] text-slate-400 mt-1 truncate" id="filename-vehicle">default_sedan.txt (RWD 1500kg)</div>
+          <div data-edit-config="vehicle" class="text-[10px] text-slate-300 hover:text-sky-200 mt-1 truncate cursor-pointer" id="filename-vehicle" title="Click to edit active vehicle file">default_sedan.txt (RWD 1500kg)</div>
           <input type="file" id="input-vehicle" accept=".txt,.ini,.cfg" class="hidden" />
         </label>
         <!-- Dynamic Hover Format & Active Parameters Tooltip -->
@@ -283,17 +341,18 @@
         </div>
       </div>
 
-      <!-- 2. Road Geometry Upload -->
+      <!-- 2. Road Geometry Upload & Click-to-Edit -->
       <div class="tooltip-wrapper">
         <label class="block w-full cursor-pointer rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/60 p-2.5 transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-white flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              Upload Road (.txt)
-            </span>
-            <span id="status-road" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400">Default</span>
+          <div class="flex items-center justify-between gap-1.5">
+            <button type="button" data-edit-config="road" class="text-xs font-semibold text-white hover:text-amber-300 flex items-center gap-1.5 text-left transition cursor-pointer" title="Click to view & edit Road centerline in-place">
+              <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+              <span class="underline decoration-amber-400/50 underline-offset-2">Upload Road (.txt)</span>
+              <span class="text-[9px] font-medium px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35">Edit</span>
+            </button>
+            <span id="status-road" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400 shrink-0">Default</span>
           </div>
-          <div class="text-[10px] text-slate-400 mt-1 truncate" id="filename-road">default_road.txt (765m Handling)</div>
+          <div data-edit-config="road" class="text-[10px] text-slate-300 hover:text-amber-200 mt-1 truncate cursor-pointer" id="filename-road" title="Click to edit active road file">default_road.txt (765m Handling)</div>
           <input type="file" id="input-road" accept=".txt,.csv" class="hidden" />
         </label>
         <!-- Hover Format Tooltip -->
@@ -308,17 +367,18 @@
         </div>
       </div>
 
-      <!-- 3. Driver & Speed Profile Upload -->
+      <!-- 3. Driver & Speed Profile Upload & Click-to-Edit -->
       <div class="tooltip-wrapper">
         <label class="block w-full cursor-pointer rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/60 p-2.5 transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-white flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              Upload Driver (.txt)
-            </span>
-            <span id="status-driver" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400">Default</span>
+          <div class="flex items-center justify-between gap-1.5">
+            <button type="button" data-edit-config="driver" class="text-xs font-semibold text-white hover:text-emerald-300 flex items-center gap-1.5 text-left transition cursor-pointer" title="Click to view & edit Driver profile / open-loop table in-place">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+              <span class="underline decoration-emerald-400/50 underline-offset-2">Upload Driver (.txt)</span>
+              <span class="text-[9px] font-medium px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">Edit</span>
+            </button>
+            <span id="status-driver" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400 shrink-0">Default</span>
           </div>
-          <div class="text-[10px] text-slate-400 mt-1 truncate" id="filename-driver">default_driver.txt (Standing Start)</div>
+          <div data-edit-config="driver" class="text-[10px] text-slate-300 hover:text-emerald-200 mt-1 truncate cursor-pointer" id="filename-driver" title="Click to edit active driver file">default_driver.txt (Standing Start)</div>
           <input type="file" id="input-driver" accept=".txt,.ini,.csv" class="hidden" />
         </label>
         <!-- Hover Format Tooltip -->
@@ -533,6 +593,53 @@ kpSteer = 0.88
   <!-- Toast / Status Notification Banner -->
   <div id="toast-banner" class="fixed top-20 right-4 z-50 glass-panel border-sky-500/50 rounded-xl px-4 py-2.5 text-xs text-sky-200 shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
     Notification
+  </div>
+
+  <!-- In-Place Config File Editor Modal -->
+  <div id="config-editor-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-4xl w-full h-[84vh] max-h-[820px] p-4 border border-slate-700 flex flex-col gap-3 shadow-2xl">
+      <!-- Editor Modal Header -->
+      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5 shrink-0 gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="editor-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+          <h3 id="editor-modal-title" class="text-sm font-bold text-white truncate">Edit Configuration File</h3>
+          <span id="editor-filename-badge" class="mono text-[11px] px-2 py-0.5 rounded bg-slate-900 text-sky-300 border border-slate-700 truncate">default_sedan.txt</span>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <span class="hidden sm:inline text-[10px] mono text-slate-400">
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">Ctrl/⌘ + /</kbd> Comment &nbsp;
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">Tab</kbd> Indent &nbsp;
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">Ctrl/⌘ + Enter</kbd> Apply
+          </span>
+          <button id="btn-close-editor" type="button" class="text-slate-400 hover:text-white text-xl leading-none px-1.5 cursor-pointer" title="Close Editor (Esc)">&times;</button>
+        </div>
+      </div>
+
+      <!-- Layered Syntax-Highlighted Editor Area -->
+      <div class="code-editor-wrap flex-1 min-h-0">
+        <pre id="config-editor-backdrop" class="code-editor-layer" aria-hidden="true"></pre>
+        <textarea id="config-editor-textarea" class="code-editor-layer" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+      </div>
+
+      <!-- Editor Footer Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 shrink-0">
+        <div class="flex items-center gap-3 text-[11px] text-slate-400">
+          <span id="editor-line-count" class="mono">0 lines</span>
+          <span class="hidden md:inline text-slate-500">• Supports native Copy / Paste from external editors</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-editor-download" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-sky-300 transition cursor-pointer">
+            Download .txt
+          </button>
+          <button id="btn-editor-cancel" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-300 transition cursor-pointer">
+            Cancel
+          </button>
+          <button id="btn-editor-apply" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-950/50 transition cursor-pointer">
+            Apply &amp; Reset Sim
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Export Modal Dialog -->
@@ -4023,6 +4130,301 @@ maxHandwheelRad = 9.4248
     bindTextFileUpload('input-driver', 'filename-driver', 'status-driver', (text) => {
       rawDriverText = text;
     });
+
+    // ========================================================================
+    // IN-PLACE POP-UP CONFIG FILE EDITOR (Comment Highlighting + Shortcuts)
+    // ========================================================================
+    (function initConfigFileEditor() {
+      const modal = document.getElementById('config-editor-modal');
+      const textarea = document.getElementById('config-editor-textarea');
+      const backdrop = document.getElementById('config-editor-backdrop');
+      const titleEl = document.getElementById('editor-modal-title');
+      const badgeEl = document.getElementById('editor-filename-badge');
+      const dotEl = document.getElementById('editor-dot');
+      const lineCountEl = document.getElementById('editor-line-count');
+      if (!modal || !textarea || !backdrop) return;
+
+      let activeConfigType = null; // 'vehicle' | 'road' | 'driver'
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      // Render # comments (including inline # comments) in slate-grey and active code in crisp white
+      function renderHighlightedText(text) {
+        const lines = text.split('\n');
+        const htmlLines = lines.map((line) => {
+          const hashIdx = line.indexOf('#');
+          if (hashIdx === -1) {
+            return `<span class="tok-code">${escapeHtml(line)}</span>`;
+          }
+          const codePart = line.slice(0, hashIdx);
+          const commentPart = line.slice(hashIdx);
+          return `<span class="tok-code">${escapeHtml(codePart)}</span><span class="tok-comment">${escapeHtml(commentPart)}</span>`;
+        });
+        // Trailing newline ensures last empty line matches textarea scroll height
+        return htmlLines.join('\n') + (text.endsWith('\n') ? ' ' : '');
+      }
+
+      function syncHighlightAndStats() {
+        const val = textarea.value;
+        backdrop.innerHTML = renderHighlightedText(val);
+        const lines = val.split('\n').length;
+        lineCountEl.textContent = `${lines} line${lines === 1 ? '' : 's'}`;
+        backdrop.scrollTop = textarea.scrollTop;
+        backdrop.scrollLeft = textarea.scrollLeft;
+      }
+
+      function getConfigMeta(type) {
+        if (type === 'vehicle') {
+          const preset = VEHICLE_PRESETS[activePresetKey] || VEHICLE_PRESETS.sedan;
+          const fname = isCustomVehicleFile ? customVehicleFileName : preset.downloadName;
+          return {
+            title: 'Edit Vehicle Parameters',
+            filename: fname,
+            dotClass: 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0',
+            text: rawVehicleText
+          };
+        }
+        if (type === 'road') {
+          const disp = document.getElementById('filename-road').textContent.split(' ')[0] || 'default_road.txt';
+          return {
+            title: 'Edit Road Centerline Geometry',
+            filename: disp,
+            dotClass: 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0',
+            text: rawRoadText
+          };
+        }
+        const disp = document.getElementById('filename-driver').textContent.split(' ')[0] || 'default_driver.txt';
+        return {
+          title: 'Edit Driver Profile & Open-Loop Table',
+          filename: disp,
+          dotClass: 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0',
+          text: rawDriverText
+        };
+      }
+
+      function openConfigEditor(type) {
+        activeConfigType = type;
+        const meta = getConfigMeta(type);
+        titleEl.textContent = meta.title;
+        badgeEl.textContent = meta.filename;
+        dotEl.className = meta.dotClass;
+        textarea.value = meta.text;
+        syncHighlightAndStats();
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => {
+          textarea.focus();
+          textarea.setSelectionRange(0, 0);
+          textarea.scrollTop = 0;
+          textarea.scrollLeft = 0;
+          syncHighlightAndStats();
+        }, 10);
+      }
+
+      function closeConfigEditor() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        activeConfigType = null;
+      }
+
+      function applyEditorChanges() {
+        if (!activeConfigType) return;
+        const editedText = textarea.value;
+        const meta = getConfigMeta(activeConfigType);
+
+        if (activeConfigType === 'vehicle') {
+          rawVehicleText = editedText;
+          isCustomVehicleFile = true;
+          customVehicleFileName = meta.filename;
+          document.getElementById('filename-vehicle').textContent = `${meta.filename} (Edited)`;
+          const st = document.getElementById('status-vehicle');
+          st.textContent = 'Edited';
+          st.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 shrink-0';
+        } else if (activeConfigType === 'road') {
+          rawRoadText = editedText;
+          document.getElementById('filename-road').textContent = `${meta.filename} (Edited)`;
+          const st = document.getElementById('status-road');
+          st.textContent = 'Edited';
+          st.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 shrink-0';
+        } else if (activeConfigType === 'driver') {
+          rawDriverText = editedText;
+          document.getElementById('filename-driver').textContent = `${meta.filename} (Edited)`;
+          const st = document.getElementById('status-driver');
+          st.textContent = 'Edited';
+          st.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 shrink-0';
+        }
+
+        const appliedName = meta.filename;
+        closeConfigEditor();
+        setRunningState(false);
+        initSimulation();
+        showToast(`Applied changes to ${appliedName} and reset simulation.`);
+      }
+
+      // Replace text range while preserving native browser Undo/Redo stack when available
+      function replaceTextareaRange(start, end, replacement, nextSelStart, nextSelEnd) {
+        textarea.focus();
+        textarea.setSelectionRange(start, end);
+        let usedExec = false;
+        try {
+          usedExec = document.execCommand('insertText', false, replacement);
+        } catch (err) {
+          usedExec = false;
+        }
+        if (!usedExec) {
+          textarea.setRangeText(replacement, start, end, 'select');
+        }
+        textarea.setSelectionRange(nextSelStart, nextSelEnd);
+        syncHighlightAndStats();
+      }
+
+      // Toggle # comment on all lines touched by selection (Ctrl+/ or Cmd+/)
+      function toggleLineComments() {
+        const val = textarea.value;
+        const selStart = textarea.selectionStart;
+        const selEnd = textarea.selectionEnd;
+
+        const blockStart = val.lastIndexOf('\n', selStart - 1) + 1;
+        let blockEnd = val.indexOf('\n', selEnd);
+        if (blockEnd === -1) blockEnd = val.length;
+        // If selection ends right at the start of a new line (and isn't empty), exclude that trailing line
+        if (selEnd > selStart && selEnd > 0 && val[selEnd - 1] === '\n') {
+          blockEnd = selEnd - 1;
+        }
+
+        const blockText = val.slice(blockStart, blockEnd);
+        const lines = blockText.split('\n');
+        const nonEmptyLines = lines.filter(l => l.trim().length > 0);
+        const allCommented = nonEmptyLines.length > 0 && nonEmptyLines.every(l => /^\s*#/.test(l));
+
+        let firstLineDelta = 0;
+        let totalDelta = 0;
+
+        const updatedLines = lines.map((line, idx) => {
+          if (line.trim().length === 0 && lines.length > 1) return line;
+          let nextLine;
+          if (allCommented) {
+            nextLine = line.replace(/^(\s*)#\s?/, '$1');
+          } else {
+            nextLine = line.replace(/^(\s*)/, '$1# ');
+          }
+          const delta = nextLine.length - line.length;
+          if (idx === 0) firstLineDelta = delta;
+          totalDelta += delta;
+          return nextLine;
+        });
+
+        const replacement = updatedLines.join('\n');
+        const nextStart = Math.max(blockStart, selStart + firstLineDelta);
+        const nextEnd = Math.max(nextStart, selEnd + totalDelta);
+        replaceTextareaRange(blockStart, blockEnd, replacement, nextStart, nextEnd);
+      }
+
+      // Tab / Shift+Tab 2-space indentation without losing focus
+      function handleTabIndentation(isShift) {
+        const val = textarea.value;
+        const selStart = textarea.selectionStart;
+        const selEnd = textarea.selectionEnd;
+
+        if (selStart === selEnd && !isShift) {
+          replaceTextareaRange(selStart, selEnd, '  ', selStart + 2, selStart + 2);
+          return;
+        }
+
+        const blockStart = val.lastIndexOf('\n', selStart - 1) + 1;
+        let blockEnd = val.indexOf('\n', selEnd);
+        if (blockEnd === -1) blockEnd = val.length;
+
+        const blockText = val.slice(blockStart, blockEnd);
+        const lines = blockText.split('\n');
+        let firstLineDelta = 0;
+        let totalDelta = 0;
+
+        const updatedLines = lines.map((line, idx) => {
+          let nextLine = line;
+          if (isShift) {
+            if (line.startsWith('  ')) nextLine = line.slice(2);
+            else if (line.startsWith('\t') || line.startsWith(' ')) nextLine = line.slice(1);
+          } else {
+            nextLine = '  ' + line;
+          }
+          const delta = nextLine.length - line.length;
+          if (idx === 0) firstLineDelta = delta;
+          totalDelta += delta;
+          return nextLine;
+        });
+
+        const replacement = updatedLines.join('\n');
+        const nextStart = Math.max(blockStart, selStart + firstLineDelta);
+        const nextEnd = Math.max(nextStart, selEnd + totalDelta);
+        replaceTextareaRange(blockStart, blockEnd, replacement, nextStart, nextEnd);
+      }
+
+      // Bind clickable file titles/names in the left drawer (preventing <label> from opening OS file dialog)
+      document.querySelectorAll('[data-edit-config]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const cfgType = el.getAttribute('data-edit-config');
+          openConfigEditor(cfgType);
+        });
+      });
+
+      textarea.addEventListener('input', syncHighlightAndStats);
+      textarea.addEventListener('scroll', () => {
+        backdrop.scrollTop = textarea.scrollTop;
+        backdrop.scrollLeft = textarea.scrollLeft;
+      });
+
+      textarea.addEventListener('keydown', (e) => {
+        // Stop propagation so global simulation/camera listeners never interfere while typing
+        e.stopPropagation();
+
+        if ((e.ctrlKey || e.metaKey) && (e.key === '/' || e.code === 'Slash')) {
+          e.preventDefault();
+          toggleLineComments();
+          return;
+        }
+
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          handleTabIndentation(e.shiftKey);
+          return;
+        }
+
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          applyEditorChanges();
+          return;
+        }
+
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeConfigEditor();
+        }
+      });
+
+      document.getElementById('btn-editor-apply').addEventListener('click', applyEditorChanges);
+      document.getElementById('btn-editor-cancel').addEventListener('click', closeConfigEditor);
+      document.getElementById('btn-close-editor').addEventListener('click', closeConfigEditor);
+
+      document.getElementById('btn-editor-download').addEventListener('click', () => {
+        if (!activeConfigType) return;
+        const meta = getConfigMeta(activeConfigType);
+        triggerDownload(meta.filename, textarea.value, 'text/plain;charset=utf-8;');
+        showToast(`Downloaded ${meta.filename}`);
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeConfigEditor();
+      });
+    })();
 
     function loadGeometryFromFile(file, callback) {
       const ext = file.name.split('.').pop().toLowerCase();
