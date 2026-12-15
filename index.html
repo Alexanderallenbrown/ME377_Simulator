@@ -116,39 +116,32 @@
     .resize-corner-grip:hover {
       color: #38bdf8;
     }
-    /* Synchronized Syntax-Highlighted Config Editor Backdrop + Transparent Textarea */
-    .code-editor-wrap {
+    /* Syntax-Highlighted Config Editor Overlay */
+    .code-editor-shell {
       position: relative;
-      width: 100%;
-      height: 100%;
-      background: #070b14;
-      border: 1px solid rgba(71, 85, 105, 0.75);
+      flex: 1;
+      min-height: 360px;
+      background: #060913;
+      border: 1px solid rgba(71, 85, 105, 0.7);
       border-radius: 12px;
       overflow: hidden;
-    }
-    .code-editor-wrap:focus-within {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
     }
     .code-editor-layer {
       position: absolute;
       inset: 0;
       margin: 0;
       padding: 14px 16px;
-      width: 100%;
-      height: 100%;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12.5px;
-      line-height: 1.6;
-      letter-spacing: 0px;
+      font-size: 12px;
+      line-height: 1.55;
       tab-size: 2;
-      -moz-tab-size: 2;
       white-space: pre;
       overflow: auto;
-      border: 0;
+      border: none;
+      outline: none;
       box-sizing: border-box;
     }
-    #config-editor-backdrop {
+    #config-editor-highlight {
       pointer-events: none;
       color: #f8fafc;
       z-index: 1;
@@ -158,14 +151,12 @@
       color: transparent;
       caret-color: #38bdf8;
       resize: none;
-      outline: none;
       z-index: 2;
       user-select: text;
       -webkit-user-select: text;
     }
     #config-editor-textarea::selection {
-      background: rgba(56, 189, 248, 0.32);
-      color: transparent;
+      background: rgba(56, 189, 248, 0.28);
     }
     .tok-comment {
       color: #64748b;
@@ -322,21 +313,23 @@
       <!-- 1. Vehicle Parameters Upload & Click-to-Edit -->
       <div class="tooltip-wrapper">
         <label class="block w-full cursor-pointer rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/60 p-2.5 transition">
-          <div class="flex items-center justify-between gap-1.5">
-            <button type="button" data-edit-config="vehicle" class="text-xs font-semibold text-white hover:text-sky-300 flex items-center gap-1.5 text-left transition cursor-pointer" title="Click to view & edit Vehicle parameters in-place">
+          <div class="flex items-center justify-between gap-1">
+            <button type="button" data-edit-config="vehicle" class="text-xs font-semibold text-white hover:text-sky-300 flex items-center gap-1.5 text-left transition cursor-pointer" title="Click to edit Vehicle config in place">
               <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
               <span class="underline decoration-sky-400/50 underline-offset-2">Upload Vehicle (.txt)</span>
-              <span class="text-[9px] font-medium px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 border border-sky-500/35">Edit</span>
             </button>
             <span id="status-vehicle" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400 shrink-0">Preset</span>
           </div>
-          <div data-edit-config="vehicle" class="text-[10px] text-slate-300 hover:text-sky-200 mt-1 truncate cursor-pointer" id="filename-vehicle" title="Click to edit active vehicle file">default_sedan.txt (RWD 1500kg)</div>
+          <div class="mt-1 flex items-center justify-between gap-1">
+            <button type="button" data-edit-config="vehicle" class="text-[10px] text-slate-400 hover:text-sky-300 truncate text-left transition cursor-pointer" id="filename-vehicle" title="Click to edit Vehicle config in place">default_sedan.txt (RWD 1500kg)</button>
+            <button type="button" data-edit-config="vehicle" class="text-[9px] mono px-1.5 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 shrink-0 transition cursor-pointer" title="Open in-place text editor">Edit</button>
+          </div>
           <input type="file" id="input-vehicle" accept=".txt,.ini,.cfg" class="hidden" />
         </label>
         <!-- Dynamic Hover Format & Active Parameters Tooltip -->
         <div class="tooltip-popover">
           <div id="tooltip-vehicle-title" class="font-bold text-sky-300 mb-1">Active Vehicle Parameters: Passenger Sedan</div>
-          <p class="text-slate-300 mb-1.5">INI-style <code class="text-amber-300">key = value</code> pairs plus lookup sections. Legacy files without clutch parameters automatically use backwards-compatible defaults.</p>
+          <p class="text-slate-300 mb-1.5">Click filename or <b>Edit</b> to open the pop-up editor (<code class="text-sky-300">Ctrl/Cmd+/</code> comments), or click card background to upload a <code class="text-amber-300">.txt</code> file.</p>
           <pre id="tooltip-vehicle-preview" class="bg-slate-950 p-2 rounded text-[10px] mono text-slate-300 overflow-x-auto"></pre>
         </div>
       </div>
@@ -344,21 +337,23 @@
       <!-- 2. Road Geometry Upload & Click-to-Edit -->
       <div class="tooltip-wrapper">
         <label class="block w-full cursor-pointer rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/60 p-2.5 transition">
-          <div class="flex items-center justify-between gap-1.5">
-            <button type="button" data-edit-config="road" class="text-xs font-semibold text-white hover:text-amber-300 flex items-center gap-1.5 text-left transition cursor-pointer" title="Click to view & edit Road centerline in-place">
+          <div class="flex items-center justify-between gap-1">
+            <button type="button" data-edit-config="road" class="text-xs font-semibold text-white hover:text-amber-300 flex items-center gap-1.5 text-left transition cursor-pointer" title="Click to edit Road config in place">
               <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
               <span class="underline decoration-amber-400/50 underline-offset-2">Upload Road (.txt)</span>
-              <span class="text-[9px] font-medium px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35">Edit</span>
             </button>
             <span id="status-road" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400 shrink-0">Default</span>
           </div>
-          <div data-edit-config="road" class="text-[10px] text-slate-300 hover:text-amber-200 mt-1 truncate cursor-pointer" id="filename-road" title="Click to edit active road file">default_road.txt (765m Handling)</div>
+          <div class="mt-1 flex items-center justify-between gap-1">
+            <button type="button" data-edit-config="road" class="text-[10px] text-slate-400 hover:text-amber-300 truncate text-left transition cursor-pointer" id="filename-road" title="Click to edit Road config in place">default_road.txt (765m Handling)</button>
+            <button type="button" data-edit-config="road" class="text-[9px] mono px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 shrink-0 transition cursor-pointer" title="Open in-place text editor">Edit</button>
+          </div>
           <input type="file" id="input-road" accept=".txt,.csv" class="hidden" />
         </label>
         <!-- Hover Format Tooltip -->
         <div class="tooltip-popover">
           <div class="font-bold text-amber-300 mb-1">Road Centerline Format (.txt)</div>
-          <p class="text-slate-300 mb-1.5">4 comma- or space-separated columns in <b>ISO 8855</b> global meters (<code class="text-amber-300">+X</code> East/Fwd, <code class="text-amber-300">+Y</code> North/Left, <code class="text-amber-300">+Z</code> Up):</p>
+          <p class="text-slate-300 mb-1.5">Click filename or <b>Edit</b> to edit in place. 4 columns in <b>ISO 8855</b> global meters (<code class="text-amber-300">+X</code> East/Fwd, <code class="text-amber-300">+Y</code> North/Left, <code class="text-amber-300">+Z</code> Up):</p>
           <pre class="bg-slate-950 p-2 rounded text-[10px] mono text-slate-300 overflow-x-auto"># station [m], X [m], Y [m], Z [m]
 0.0,    0.00,   0.00, 0.0
 25.0,  25.00,   0.00, 0.0
@@ -370,21 +365,23 @@
       <!-- 3. Driver & Speed Profile Upload & Click-to-Edit -->
       <div class="tooltip-wrapper">
         <label class="block w-full cursor-pointer rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/60 p-2.5 transition">
-          <div class="flex items-center justify-between gap-1.5">
-            <button type="button" data-edit-config="driver" class="text-xs font-semibold text-white hover:text-emerald-300 flex items-center gap-1.5 text-left transition cursor-pointer" title="Click to view & edit Driver profile / open-loop table in-place">
+          <div class="flex items-center justify-between gap-1">
+            <button type="button" data-edit-config="driver" class="text-xs font-semibold text-white hover:text-emerald-300 flex items-center gap-1.5 text-left transition cursor-pointer" title="Click to edit Driver config in place">
               <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
               <span class="underline decoration-emerald-400/50 underline-offset-2">Upload Driver (.txt)</span>
-              <span class="text-[9px] font-medium px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">Edit</span>
             </button>
             <span id="status-driver" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400 shrink-0">Default</span>
           </div>
-          <div data-edit-config="driver" class="text-[10px] text-slate-300 hover:text-emerald-200 mt-1 truncate cursor-pointer" id="filename-driver" title="Click to edit active driver file">default_driver.txt (Standing Start)</div>
+          <div class="mt-1 flex items-center justify-between gap-1">
+            <button type="button" data-edit-config="driver" class="text-[10px] text-slate-400 hover:text-emerald-300 truncate text-left transition cursor-pointer" id="filename-driver" title="Click to edit Driver config in place">default_driver.txt (Standing Start)</button>
+            <button type="button" data-edit-config="driver" class="text-[9px] mono px-1.5 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 shrink-0 transition cursor-pointer" title="Open in-place text editor">Edit</button>
+          </div>
           <input type="file" id="input-driver" accept=".txt,.ini,.csv" class="hidden" />
         </label>
         <!-- Hover Format Tooltip -->
         <div class="tooltip-popover">
           <div class="font-bold text-emerald-300 mb-1">Driver Gains &amp; Mode Format (.txt)</div>
-          <p class="text-slate-300 mb-1.5">Supports <code class="text-emerald-300">mode = closed_loop</code> (<code class="text-emerald-300">[SPEED_PROFILE]</code>) or <code class="text-emerald-300">mode = open_loop</code> (<code class="text-emerald-300">[OPEN_LOOP_TABLE]</code>):</p>
+          <p class="text-slate-300 mb-1.5">Click filename or <b>Edit</b> to edit in place (<code class="text-sky-300">Ctrl/Cmd+/</code> toggles comments). Supports <code class="text-emerald-300">closed_loop</code> or <code class="text-emerald-300">open_loop</code>:</p>
           <pre class="bg-slate-950 p-2 rounded text-[10px] mono text-slate-300 overflow-x-auto">mode = closed_loop   # or open_loop
 lookaheadMin = 5.5
 kpSteer = 0.88
@@ -456,16 +453,16 @@ kpSteer = 0.88
       <div class="border-t border-slate-700/70 pt-2 space-y-1.5">
         <h3 class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Viewport Aids</h3>
         <label class="flex items-center justify-between text-[11px] text-slate-300 cursor-pointer">
-          <span>Skid Pad Environment</span>
-          <input type="checkbox" id="chk-force-skidpad" class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-0" />
-        </label>
-        <label class="flex items-center justify-between text-[11px] text-slate-300 cursor-pointer">
           <span>Pure Pursuit Target</span>
           <input type="checkbox" id="chk-show-target" checked class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-0" />
         </label>
         <label class="flex items-center justify-between text-[11px] text-slate-300 cursor-pointer">
           <span>Tire Force Vectors</span>
           <input type="checkbox" id="chk-show-forces" checked class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-0" />
+        </label>
+        <label class="flex items-center justify-between text-[11px] text-slate-300 cursor-pointer" title="Automatically active in open_loop steering mode; check to force skid pad in closed_loop">
+          <span>Skid Pad Environment</span>
+          <input type="checkbox" id="chk-force-skidpad" class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-0" />
         </label>
         <label class="flex items-center justify-between text-[11px] text-slate-300 cursor-pointer">
           <span>Loop Track Continuously</span>
@@ -595,53 +592,6 @@ kpSteer = 0.88
     Notification
   </div>
 
-  <!-- In-Place Config File Editor Modal -->
-  <div id="config-editor-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="glass-panel rounded-2xl max-w-4xl w-full h-[84vh] max-h-[820px] p-4 border border-slate-700 flex flex-col gap-3 shadow-2xl">
-      <!-- Editor Modal Header -->
-      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5 shrink-0 gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span id="editor-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
-          <h3 id="editor-modal-title" class="text-sm font-bold text-white truncate">Edit Configuration File</h3>
-          <span id="editor-filename-badge" class="mono text-[11px] px-2 py-0.5 rounded bg-slate-900 text-sky-300 border border-slate-700 truncate">default_sedan.txt</span>
-        </div>
-        <div class="flex items-center gap-3 shrink-0">
-          <span class="hidden sm:inline text-[10px] mono text-slate-400">
-            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">Ctrl/⌘ + /</kbd> Comment &nbsp;
-            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">Tab</kbd> Indent &nbsp;
-            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">Ctrl/⌘ + Enter</kbd> Apply
-          </span>
-          <button id="btn-close-editor" type="button" class="text-slate-400 hover:text-white text-xl leading-none px-1.5 cursor-pointer" title="Close Editor (Esc)">&times;</button>
-        </div>
-      </div>
-
-      <!-- Layered Syntax-Highlighted Editor Area -->
-      <div class="code-editor-wrap flex-1 min-h-0">
-        <pre id="config-editor-backdrop" class="code-editor-layer" aria-hidden="true"></pre>
-        <textarea id="config-editor-textarea" class="code-editor-layer" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
-      </div>
-
-      <!-- Editor Footer Actions -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 shrink-0">
-        <div class="flex items-center gap-3 text-[11px] text-slate-400">
-          <span id="editor-line-count" class="mono">0 lines</span>
-          <span class="hidden md:inline text-slate-500">• Supports native Copy / Paste from external editors</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btn-editor-download" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-sky-300 transition cursor-pointer">
-            Download .txt
-          </button>
-          <button id="btn-editor-cancel" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-300 transition cursor-pointer">
-            Cancel
-          </button>
-          <button id="btn-editor-apply" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-950/50 transition cursor-pointer">
-            Apply &amp; Reset Sim
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Export Modal Dialog -->
   <div id="export-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="glass-panel rounded-2xl max-w-md w-full p-5 border border-slate-700 space-y-4">
@@ -665,6 +615,62 @@ kpSteer = 0.88
           </button>
           <button id="btn-dl-tires" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-medium text-slate-200 transition">
             Tires (4x)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Place Pop-Up Configuration Editor Modal -->
+  <div id="config-editor-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl w-[860px] max-w-[95vw] h-[82vh] max-h-[820px] p-4 border border-slate-700 flex flex-col gap-3 shadow-2xl">
+      <!-- Editor Header -->
+      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="editor-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+          <h3 id="editor-title" class="text-sm font-bold text-white truncate">Edit Configuration File</h3>
+          <span id="editor-filename-badge" class="text-[11px] mono px-2 py-0.5 rounded bg-slate-900 text-sky-300 border border-slate-700 truncate">default_sedan.txt</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="editor-line-count" class="text-[10px] mono text-slate-400">0 lines</span>
+          <button id="btn-close-editor" type="button" class="text-slate-400 hover:text-white text-lg leading-none px-1.5" title="Close Editor (Esc)">&times;</button>
+        </div>
+      </div>
+
+      <!-- Keyboard Shortcut & Legend Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 bg-slate-900/75 px-3 py-1.5 rounded-lg border border-slate-800 shrink-0">
+        <div class="flex flex-wrap items-center gap-3">
+          <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 mono text-[10px] text-sky-300">Ctrl/Cmd + /</kbd> Toggle <code class="text-slate-400">#</code> Comment</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 mono text-[10px] text-sky-300">Tab</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 mono text-[10px] text-sky-300">Shift+Tab</kbd> Indent</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 mono text-[10px] text-emerald-300">Ctrl/Cmd + Enter</kbd> Apply &amp; Reset</span>
+        </div>
+        <div class="flex items-center gap-3 text-[10px] mono">
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-500"></span><span class="text-slate-400"># Comment</span></span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-white"></span><span class="text-white">Active Config</span></span>
+        </div>
+      </div>
+
+      <!-- Highlighted Monospace Code Editor -->
+      <div class="code-editor-shell">
+        <pre id="config-editor-highlight" class="code-editor-layer" aria-hidden="true"></pre>
+        <textarea id="config-editor-textarea" class="code-editor-layer" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+      </div>
+
+      <!-- Footer Action Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 shrink-0">
+        <button id="btn-editor-download" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          <span>Save .txt to Disk</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-editor-cancel" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-300 transition">
+            Cancel
+          </button>
+          <button id="btn-editor-apply" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-900/40 transition">
+            Apply &amp; Reset Simulation
           </button>
         </div>
       </div>
@@ -728,11 +734,11 @@ h_aero = 0.55     # Center of pressure height [m]
 
 # Brakes
 maxBrakeForce = 18000   # Total braking force at 100% pedal [N]
-brakeBiasFront = 0.65   # Front brake bias fraction [0..1]
+brakeBiasFront = 0.65   # Front axle brake force fraction [0..1]
 
 # Powertrain & Friction Clutch (6-Speed Automatic + Gillespie Quadratic Torque Curve)
 driveType = RWD         # FWD, RWD, or AWD
-awdFrontBias = 0.40     # Front torque split when AWD
+awdFrontBias = 0.40     # Front torque split when AWD [-]
 clutchType = friction   # friction, centrifugal, or direct
 Ie = 0.22               # Engine + flywheel rotational inertia [kg*m^2]
 launchRPM = 2000        # Target clutch launch slip speed [rpm]
@@ -741,16 +747,22 @@ shiftTime = 0.28        # Clutch modulation window during gear changes [s]
 maxTorque = 320         # Peak engine torque [N*m]
 peakTorqueRPM = 4200    # Engine speed at peak torque [rpm]
 torqueCurveShape = 0.55 # Gillespie quadratic roll-off parameter [-]
-idleRPM = 850
-redlineRPM = 6800
+idleRPM = 850           # Engine idle speed [rpm]
+redlineRPM = 6800       # Engine rev-limiter speed [rpm]
 gearRatios = 3.82, 2.20, 1.52, 1.15, 0.92, 0.78
-finalDrive = 3.42
-drivetrainEff = 0.90
-upshiftRPMMin = 2400
-upshiftRPMMax = 6200
-downshiftRPMMin = 1200
-downshiftRPMMax = 3200
+finalDrive = 3.42       # Final drive ratio [-]
+drivetrainEff = 0.90    # Overall driveline mechanical efficiency [-]
+upshiftRPMMin = 2400    # Upshift threshold at 0% throttle [rpm]
+upshiftRPMMax = 6200    # Upshift threshold at 100% throttle [rpm]
+downshiftRPMMin = 1200  # Downshift threshold at 0% throttle [rpm]
+downshiftRPMMax = 3200  # Downshift threshold at 100% throttle
 
+# ============================================================================
+# SUSPENSION & STEERING KINEMATICS LOOKUP TABLES
+# ============================================================================
+
+# Front kinematic roll center height above ground vs. wheel jounce (+ = compression)
+# Columns: jounce [m], roll_center_height [m]
 [RC_HEIGHT_FRONT]
 -0.10, 0.045
 -0.05, 0.085
@@ -758,6 +770,8 @@ downshiftRPMMax = 3200
  0.05, 0.145
  0.10, 0.160
 
+# Rear kinematic roll center height above ground vs. wheel jounce (+ = compression)
+# Columns: jounce [m], roll_center_height [m]
 [RC_HEIGHT_REAR]
 -0.10, 0.090
 -0.05, 0.115
@@ -765,6 +779,8 @@ downshiftRPMMax = 3200
  0.05, 0.165
  0.10, 0.190
 
+# Front kinematic pitch center height above ground vs. wheel jounce (anti-dive geometry)
+# Columns: jounce [m], pitch_center_height [m]
 [PC_HEIGHT_FRONT]
 -0.10, 0.080
 -0.05, 0.105
@@ -772,6 +788,8 @@ downshiftRPMMax = 3200
  0.05, 0.155
  0.10, 0.175
 
+# Rear kinematic pitch center height above ground vs. wheel jounce (anti-squat geometry)
+# Columns: jounce [m], pitch_center_height [m]
 [PC_HEIGHT_REAR]
 -0.10, 0.110
 -0.05, 0.135
@@ -779,6 +797,8 @@ downshiftRPMMax = 3200
  0.05, 0.185
  0.10, 0.210
 
+# Front bump steer: toe angle change vs. wheel jounce (+ = compression; + = toe-in, - = toe-out)
+# Columns: jounce [m], toe_change [rad]
 [BUMP_STEER_FRONT]
 -0.10,  0.0035
 -0.05,  0.0017
@@ -786,6 +806,8 @@ downshiftRPMMax = 3200
  0.05, -0.0017
  0.10, -0.0035
 
+# Rear bump steer: toe angle change vs. wheel jounce (+ = compression; + = toe-in, - = toe-out)
+# Columns: jounce [m], toe_change [rad]
 [BUMP_STEER_REAR]
 -0.10, -0.0025
 -0.05, -0.0012
@@ -793,6 +815,8 @@ downshiftRPMMax = 3200
  0.05,  0.0012
  0.10,  0.0025
 
+# Front roll steer: axle steer angle vs. body roll angle (+ = right roll / left turn; + = steer left)
+# Columns: roll_angle [rad], axle_steer [rad]
 [ROLL_STEER_FRONT]
 -0.15,  0.0045
 -0.075, 0.0022
@@ -800,6 +824,8 @@ downshiftRPMMax = 3200
  0.075,-0.0022
  0.15, -0.0045
 
+# Rear roll steer: axle steer angle vs. body roll angle (+ = right roll / left turn; + = steer left)
+# Columns: roll_angle [rad], axle_steer [rad]
 [ROLL_STEER_REAR]
 -0.15, -0.0030
 -0.075,-0.0015
@@ -807,6 +833,8 @@ downshiftRPMMax = 3200
  0.075,  0.0015
  0.15,  0.0030
 
+# Front suspension camber gain vs. wheel jounce (+ = top of tire tilts outward, - = inward)
+# Columns: jounce [m], camber_change [rad]
 [CAMBER_GAIN_FRONT]
 -0.10,  0.045
 -0.05,  0.022
@@ -814,6 +842,8 @@ downshiftRPMMax = 3200
  0.05, -0.038
  0.10, -0.068
 
+# Rear suspension camber gain vs. wheel jounce (+ = top of tire tilts outward, - = inward)
+# Columns: jounce [m], camber_change [rad]
 [CAMBER_GAIN_REAR]
 -0.10,  0.055
 -0.05,  0.028
@@ -821,7 +851,8 @@ downshiftRPMMax = 3200
  0.05, -0.052
  0.10, -0.090
 
-# ISO 8855 Steer Lookup Tables: +handwheel = +roadwheel (left turn, 15:1 ratio)
+# Front-left steering linkage kinematics: handwheel angle -> FL roadwheel steer (+ = left turn, 15:1 ratio)
+# Columns: handwheel_angle [rad], roadwheel_angle [rad]
 [STEER_FL]
 -9.4248, -0.6283
 -6.2832, -0.4189
@@ -833,6 +864,8 @@ downshiftRPMMax = 3200
  6.2832,  0.4189
  9.4248,  0.6283
 
+# Front-right steering linkage kinematics: handwheel angle -> FR roadwheel steer (+ = left turn, 15:1 ratio)
+# Columns: handwheel_angle [rad], roadwheel_angle [rad]
 [STEER_FR]
 -9.4248, -0.6283
 -6.2832, -0.4189
@@ -851,73 +884,79 @@ downshiftRPMMax = 3200
 # ============================================================================
 
 # Mass & Inertia (FSAE Baseline + Driver)
-m = 275
-ms = 235
-Ixx = 95
-Iyy = 135
-Izz = 150
-Iw = 0.45
+m = 275           # Total vehicle mass [kg]
+ms = 235          # Sprung mass [kg]
+Ixx = 95          # Roll moment of inertia [kg*m^2]
+Iyy = 135         # Pitch moment of inertia [kg*m^2]
+Izz = 150         # Yaw moment of inertia [kg*m^2]
+Iw = 0.45         # Wheel spin inertia [kg*m^2]
 
 # Geometry (Synchronized with 2D Kinematics Workbench)
-a = 0.8100
-b = 0.7600
-tf = 1.2000
-tr = 1.1600
-h_cg = 0.2850
-Re = 0.2280
-g = 9.81
+a = 0.8100        # CG to front axle [m]
+b = 0.7600        # CG to rear axle [m]
+tf = 1.2000       # Front track width [m]
+tr = 1.1600       # Rear track width [m]
+h_cg = 0.2850     # CG height above ground [m]
+Re = 0.2280       # Effective tire rolling radius [m]
+g = 9.81          # Gravity [m/s^2]
 
 # Suspension & Anti-Roll Bars
-ks_f = 34000
-cs_f = 2100
-Karb_f = 12000
-ks_r = 36000
-cs_r = 2200
-Karb_r = 6500
+ks_f = 34000      # Front spring stiffness [N/m]
+cs_f = 2100       # Front damper coefficient [N*s/m]
+Karb_f = 12000    # Front anti-roll bar stiffness [N*m/rad]
+ks_r = 36000      # Rear spring stiffness [N/m]
+cs_r = 2200       # Rear damper coefficient [N*s/m]
+Karb_r = 6500     # Rear anti-roll bar stiffness [N*m/rad]
 
 # SAE Racing Tire Model (Hoosier 18.0x7.5-10 R25B)
-Cx = 55000
-Cy = 42000
-Cgamma = 4200
-mu0 = 1.45
-Fz0 = 675
-k_mu = 2.2e-4
-Crr = 0.014
-V_low = 2.0
+Cx = 55000        # Longitudinal slip stiffness [N/unit slip]
+Cy = 42000        # Cornering stiffness [N/rad]
+Cgamma = 4200     # Camber thrust stiffness [N/rad]
+mu0 = 1.45        # Nominal peak friction at Fz0 [-]
+Fz0 = 675         # Nominal vertical tire load [N]
+k_mu = 2.2e-4     # Friction load sensitivity [1/N]
+Crr = 0.014       # Tire rolling resistance coefficient [-]
+V_low = 2.0       # Low-speed slip regularization threshold [m/s]
 
-# Aerodynamics
-rho = 1.225
-Cd = 0.85
-Cl_f = -0.65
-Cl_r = -0.85
-Af = 1.15
-h_aero = 0.42
+# Aerodynamics (ISO: positive Cl = lift, negative Cl = downforce)
+rho = 1.225       # Air density [kg/m^3]
+Cd = 0.85         # Drag coefficient [-]
+Cl_f = -0.65      # Front wing downforce coefficient [-]
+Cl_r = -0.85      # Rear wing downforce coefficient [-]
+Af = 1.15         # Frontal area [m^2]
+h_aero = 0.42     # Center of pressure height [m]
 
 # Brakes
-maxBrakeForce = 4800
-brakeBiasFront = 0.650
+maxBrakeForce = 4800    # Total braking force at 100% pedal [N]
+brakeBiasFront = 0.650  # Front axle brake force fraction [0..1]
 
 # Powertrain & Multi-Plate Race Clutch (600cc 4-Cyl + 6-Speed Sequential)
-driveType = RWD
-awdFrontBias = 0.40
-clutchType = friction
-Ie = 0.06
-launchRPM = 5500
-clutchLockDeltaRPM = 80
-shiftTime = 0.12
-maxTorque = 85
-peakTorqueRPM = 7500
-torqueCurveShape = 0.45
-idleRPM = 1800
-redlineRPM = 11500
+driveType = RWD         # FWD, RWD, or AWD
+awdFrontBias = 0.40     # Front torque split when AWD [-]
+clutchType = friction   # friction, centrifugal, or direct
+Ie = 0.06               # Engine + flywheel rotational inertia [kg*m^2]
+launchRPM = 5500        # Target clutch launch slip speed [rpm]
+clutchLockDeltaRPM = 80 # Smoothing bandwidth for clutch lockup [rpm]
+shiftTime = 0.12        # Clutch modulation window during gear changes [s]
+maxTorque = 85          # Peak engine torque [N*m]
+peakTorqueRPM = 7500    # Engine speed at peak torque [rpm]
+torqueCurveShape = 0.45 # Gillespie quadratic roll-off parameter [-]
+idleRPM = 1800          # Engine idle speed [rpm]
+redlineRPM = 11500      # Engine rev-limiter speed [rpm]
 gearRatios = 2.75, 2.05, 1.62, 1.33, 1.12, 0.96
-finalDrive = 3.80
-drivetrainEff = 0.92
-upshiftRPMMin = 6500
-upshiftRPMMax = 10800
-downshiftRPMMin = 3500
-downshiftRPMMax = 6200
+finalDrive = 3.80       # Final drive ratio [-]
+drivetrainEff = 0.92    # Overall driveline mechanical efficiency [-]
+upshiftRPMMin = 6500    # Upshift threshold at 0% throttle [rpm]
+upshiftRPMMax = 10800   # Upshift threshold at 100% throttle [rpm]
+downshiftRPMMin = 3500  # Downshift threshold at 0% throttle [rpm]
+downshiftRPMMax = 6200  # Downshift threshold at 100% throttle
 
+# ============================================================================
+# SUSPENSION & STEERING KINEMATICS LOOKUP TABLES
+# ============================================================================
+
+# Front kinematic roll center height above ground vs. wheel jounce (+ = compression)
+# Columns: jounce [m], roll_center_height [m]
 [RC_HEIGHT_FRONT]
 -0.1000, -0.05660
 -0.0750, -0.03329
@@ -929,6 +968,8 @@ downshiftRPMMax = 6200
  0.0750,  0.13739
  0.1000,  0.17142
 
+# Rear kinematic roll center height above ground vs. wheel jounce (+ = compression)
+# Columns: jounce [m], roll_center_height [m]
 [RC_HEIGHT_REAR]
 -0.1000, -0.04542
 -0.0750, -0.02116
@@ -940,6 +981,8 @@ downshiftRPMMax = 6200
  0.0750,  0.15303
  0.1000,  0.18717
 
+# Front kinematic pitch center height above ground vs. wheel jounce (anti-dive geometry)
+# Columns: jounce [m], pitch_center_height [m]
 [PC_HEIGHT_FRONT]
 -0.1000, -0.22083
 -0.0750, -0.14974
@@ -951,6 +994,8 @@ downshiftRPMMax = 6200
  0.0750,  0.33921
  0.1000,  0.43185
 
+# Rear kinematic pitch center height above ground vs. wheel jounce (anti-squat geometry)
+# Columns: jounce [m], pitch_center_height [m]
 [PC_HEIGHT_REAR]
 -0.1000,  0.29274
 -0.0750,  0.26474
@@ -962,6 +1007,8 @@ downshiftRPMMax = 6200
  0.0750,  0.09674
  0.1000,  0.06874
 
+# Front bump steer: toe angle change vs. wheel jounce (+ = compression; + = toe-in, - = toe-out)
+# Columns: jounce [m], toe_change [rad]
 [BUMP_STEER_FRONT]
 -0.1000,  0.00285
 -0.0750,  0.00201
@@ -973,6 +1020,8 @@ downshiftRPMMax = 6200
  0.0750, -0.00131
  0.1000, -0.00161
 
+# Rear bump steer: toe angle change vs. wheel jounce (+ = compression; + = toe-in, - = toe-out)
+# Columns: jounce [m], toe_change [rad]
 [BUMP_STEER_REAR]
 -0.1000,  0.00000
 -0.0750,  0.00000
@@ -984,6 +1033,8 @@ downshiftRPMMax = 6200
  0.0750,  0.00000
  0.1000,  0.00000
 
+# Front roll steer: axle steer angle vs. body roll angle (+ = right roll / left turn; + = steer left)
+# Columns: roll_angle [rad], axle_steer [rad]
 [ROLL_STEER_FRONT]
 -0.1500, -0.00174
 -0.1000, -0.00117
@@ -993,6 +1044,8 @@ downshiftRPMMax = 6200
  0.1000,  0.00117
  0.1500,  0.00174
 
+# Rear roll steer: axle steer angle vs. body roll angle (+ = right roll / left turn; + = steer left)
+# Columns: roll_angle [rad], axle_steer [rad]
 [ROLL_STEER_REAR]
 -0.1500,  0.00118
 -0.1000,  0.00079
@@ -1002,6 +1055,8 @@ downshiftRPMMax = 6200
  0.1000, -0.00079
  0.1500, -0.00118
 
+# Front suspension camber gain vs. wheel jounce (+ = top of tire tilts outward, - = inward)
+# Columns: jounce [m], camber_change [rad]
 [CAMBER_GAIN_FRONT]
 -0.1000,  0.04457
 -0.0750,  0.02944
@@ -1013,6 +1068,8 @@ downshiftRPMMax = 6200
  0.0750, -0.06163
  0.1000, -0.07616
 
+# Rear suspension camber gain vs. wheel jounce (+ = top of tire tilts outward, - = inward)
+# Columns: jounce [m], camber_change [rad]
 [CAMBER_GAIN_REAR]
 -0.1000,  0.04328
 -0.0750,  0.02819
@@ -1024,6 +1081,8 @@ downshiftRPMMax = 6200
  0.0750, -0.06482
  0.1000, -0.07918
 
+# Front-left Ackermann steering linkage: handwheel angle -> FL roadwheel steer (+ = left turn)
+# Columns: handwheel_angle [rad], roadwheel_angle [rad]
 [STEER_FL]
 -4.1888, -0.25847
 -3.1416, -0.19313
@@ -1035,6 +1094,8 @@ downshiftRPMMax = 6200
  3.1416,  0.18791
  4.1888,  0.24956
 
+# Front-right Ackermann steering linkage: handwheel angle -> FR roadwheel steer (+ = left turn)
+# Columns: handwheel_angle [rad], roadwheel_angle [rad]
 [STEER_FR]
 -4.1888, -0.24956
 -3.1416, -0.18791
@@ -1046,6 +1107,8 @@ downshiftRPMMax = 6200
  3.1416,  0.19313
  4.1888,  0.25847
 
+# Front-left steer camber: camber change due to caster/KPI as FL roadwheel steers (+ = outward tilt, - = inward)
+# Columns: roadwheel_angle [rad], camber_change [rad]
 [STEER_CAMBER_FL]
 -0.6500,  0.01125
 -0.5000,  0.02216
@@ -1059,6 +1122,8 @@ downshiftRPMMax = 6200
  0.5000, -0.12008
  0.6500, -0.17177
 
+# Front-right steer camber: camber change due to caster/KPI as FR roadwheel steers (+ = outward tilt, - = inward)
+# Columns: roadwheel_angle [rad], camber_change [rad]
 [STEER_CAMBER_FR]
 -0.6500, -0.17177
 -0.5000, -0.12008
@@ -1072,6 +1137,8 @@ downshiftRPMMax = 6200
  0.5000,  0.02216
  0.6500,  0.01125
 
+# Front-left kingpin weight jacking: vertical jounce offset induced by steering FL wheel (+ = compression)
+# Columns: roadwheel_angle [rad], vertical_jacking [m]
 [STEER_JACK_FL]
 -0.6500,  0.00044
 -0.5000,  0.00035
@@ -1085,6 +1152,8 @@ downshiftRPMMax = 6200
  0.5000, -0.00035
  0.6500, -0.00044
 
+# Front-right kingpin weight jacking: vertical jounce offset induced by steering FR wheel (+ = compression)
+# Columns: roadwheel_angle [rad], vertical_jacking [m]
 [STEER_JACK_FR]
 -0.6500, -0.00044
 -0.5000, -0.00035
@@ -1098,6 +1167,8 @@ downshiftRPMMax = 6200
  0.5000,  0.00035
  0.6500,  0.00044
 
+# Front half-track scrub: lateral contact patch shift per side vs. wheel jounce (+ = wider track, - = narrower)
+# Columns: jounce [m], half_track_change [m]
 [TRACK_SCRUB_FRONT]
 -0.1000, -0.01140
 -0.0750, -0.00675
@@ -1109,6 +1180,8 @@ downshiftRPMMax = 6200
  0.0750, -0.00263
  0.1000, -0.00562
 
+# Rear half-track scrub: lateral contact patch shift per side vs. wheel jounce (+ = wider track, - = narrower)
+# Columns: jounce [m], half_track_change [m]
 [TRACK_SCRUB_REAR]
 -0.1000, -0.01140
 -0.0750, -0.00675
@@ -1120,6 +1193,8 @@ downshiftRPMMax = 6200
  0.0750, -0.00263
  0.1000, -0.00562
 
+# Front wheel recession: longitudinal wheel center shift vs. jounce (+ = forward/+X, - = rearward/-X)
+# Columns: jounce [m], longitudinal_shift [m]
 [WHEEL_RECESSION_FRONT]
 -0.1000, -0.02821
 -0.0750, -0.01552
@@ -1131,6 +1206,8 @@ downshiftRPMMax = 6200
  0.0750, -0.00894
  0.1000, -0.01815
 
+# Rear wheel recession: longitudinal wheel center shift vs. jounce (+ = forward/+X, - = rearward/-X)
+# Columns: jounce [m], longitudinal_shift [m]
 [WHEEL_RECESSION_REAR]
 -0.1000, -0.01917
 -0.0750, -0.01036
@@ -1143,7 +1220,7 @@ downshiftRPMMax = 6200
  0.1000, -0.01566
 `;
 
-const DEFAULT_GOLF_CART_VEHICLE_TEXT = `# ============================================================================
+    const DEFAULT_GOLF_CART_VEHICLE_TEXT = `# ============================================================================
 # golf_cart.txt - Gas-Powered Golf Cart with Centrifugal Auto-Clutch & CVT
 # Front: Independent Single-Wishbone + Coilover Strut
 # Rear:  Solid Live Axle + Semi-Elliptic Leaf Springs
@@ -1151,298 +1228,341 @@ const DEFAULT_GOLF_CART_VEHICLE_TEXT = `# ======================================
 # ============================================================================
 
 # Mass & Inertia (2-Passenger Gas Golf Cart + Occupants)
-m = 435
-ms = 370
-Ixx = 158
-Iyy = 278
-Izz = 298
-Iw = 0.55
+m = 435           # Total vehicle mass [kg]
+ms = 370          # Sprung mass [kg]
+Ixx = 158         # Roll moment of inertia [kg*m^2]
+Iyy = 278         # Pitch moment of inertia [kg*m^2]
+Izz = 298         # Yaw moment of inertia [kg*m^2]
+Iw = 0.55         # Wheel spin inertia [kg*m^2]
 
 # Geometry (Synchronized with Golf Cart Kinematics Workbench)
-a = 0.8900
-b = 0.7800
-tf = 0.9000
-tr = 0.9800
-h_cg = 0.4600
-Re = 0.2280
-g = 9.81
+a = 0.8900        # CG to front axle [m]
+b = 0.7800        # CG to rear axle [m]
+tf = 0.9000       # Front track width [m]
+tr = 0.9800       # Rear track width [m]
+h_cg = 0.4600     # CG height above ground [m]
+Re = 0.2280       # Effective tire rolling radius [m]
+g = 9.81          # Gravity [m/s^2]
 
 # Suspension (Front Coilover Strut & Rear Leaf Spring + Roll Coupling)
-ks_f = 22000
-cs_f = 1650
-Karb_f = 0
-ks_r = 28000
-cs_r = 1950
-Karb_r = 18500
+ks_f = 22000      # Front spring stiffness [N/m]
+cs_f = 1650       # Front damper coefficient [N*s/m]
+Karb_f = 0        # Front anti-roll bar stiffness [N*m/rad]
+ks_r = 28000      # Rear spring stiffness [N/m]
+cs_r = 1950       # Rear damper coefficient [N*s/m]
+Karb_r = 18500    # Rear leaf-spring roll coupling stiffness [N*m/rad]
 
 # Turf Tire Model (18x8.50-8 Golf Cart Turf Tires)
-Cx = 32000
-Cy = 24000
-Cgamma = 1800
-mu0 = 0.92
-Fz0 = 1065
-k_mu = 1.8e-4
-Crr = 0.015
-V_low = 0.8
+Cx = 32000        # Longitudinal slip stiffness [N/unit slip]
+Cy = 24000        # Cornering stiffness [N/rad]
+Cgamma = 1800     # Camber thrust stiffness [N/rad]
+mu0 = 0.92        # Nominal peak friction at Fz0 [-]
+Fz0 = 1065        # Nominal vertical tire load [N]
+k_mu = 1.8e-4     # Friction load sensitivity [1/N]
+Crr = 0.015       # Tire rolling resistance coefficient [-]
+V_low = 0.8       # Low-speed slip regularization threshold [m/s]
 
-# Aerodynamics
-rho = 1.225
-Cd = 0.58
-Cl_f = 0.03
-Cl_r = 0.05
-Af = 1.55
-h_aero = 0.70
+# Aerodynamics (ISO: positive Cl = lift, negative Cl = downforce)
+rho = 1.225       # Air density [kg/m^3]
+Cd = 0.58         # Drag coefficient [-]
+Cl_f = 0.03       # Front axle aerodynamic lift coefficient [-]
+Cl_r = 0.05       # Rear axle aerodynamic lift coefficient [-]
+Af = 1.55         # Frontal area [m^2]
+h_aero = 0.70     # Center of pressure height [m]
 
 # Brakes
-maxBrakeForce = 2400
-brakeBiasFront = 0.400
+maxBrakeForce = 2400    # Total braking force at 100% pedal [N]
+brakeBiasFront = 0.400  # Front axle brake force fraction [0..1]
 
 # Gas Engine + Centrifugal Clutch + CVT Transaxle (400cc OHV Single)
-driveType = RWD
-awdFrontBias = 0.00
-clutchType = centrifugal
-Ie = 0.05
-engageStartRPM = 1450
-fullLockRPM = 2050
-clutchLockDeltaRPM = 45
-shiftTime = 0.08
-maxTorque = 27
-peakTorqueRPM = 2600
-torqueCurveShape = 0.45
-idleRPM = 1100
-redlineRPM = 4200
-gearRatios =  1.00
-finalDrive = 8.90
-drivetrainEff = 0.90
-upshiftRPMMin = 2900
-upshiftRPMMax = 3650
-downshiftRPMMin = 1950
-downshiftRPMMax = 2450
+driveType = RWD           # FWD, RWD, or AWD
+awdFrontBias = 0.00       # Front torque split when AWD [-]
+clutchType = centrifugal  # friction, centrifugal, or direct
+Ie = 0.05                 # Engine + flywheel rotational inertia [kg*m^2]
+engageStartRPM = 1450     # Centrifugal shoe initial engagement speed [rpm]
+fullLockRPM = 2050        # Centrifugal clutch full lockup speed [rpm]
+clutchLockDeltaRPM = 45   # Smoothing bandwidth for clutch lockup [rpm]
+shiftTime = 0.08          # CVT ratio transition smoothing time [s]
+maxTorque = 27            # Peak engine torque [N*m]
+peakTorqueRPM = 2600      # Engine speed at peak torque [rpm]
+torqueCurveShape = 0.45   # Gillespie quadratic roll-off parameter [-]
+idleRPM = 1100            # Engine idle speed [rpm]
+redlineRPM = 4200         # Engine rev-limiter speed [rpm]
+gearRatios = 2.85, 1.95, 1.38, 1.00
+finalDrive = 8.90         # Rear transaxle final drive ratio [-]
+drivetrainEff = 0.90      # Overall driveline mechanical efficiency [-]
+upshiftRPMMin = 2900      # CVT upshift threshold at 0% throttle [rpm]
+upshiftRPMMax = 3650      # CVT upshift threshold at 100% throttle [rpm]
+downshiftRPMMin = 1950    # CVT downshift threshold at 0% throttle [rpm]
+downshiftRPMMax = 2450    # CVT downshift threshold at 100% throttle
 
+# ============================================================================
+# SUSPENSION & STEERING KINEMATICS LOOKUP TABLES
+# ============================================================================
+
+# Front kinematic roll center height above ground vs. wheel jounce (+ = compression)
+# Columns: jounce [m], roll_center_height [m]
 [RC_HEIGHT_FRONT]
 -0.1000,  0.28731
 -0.0750,  0.24194
 -0.0500,  0.19789
 -0.0250,  0.15437
-0.0000,  0.11069
-0.0250,  0.06608
-0.0500,  0.01964
-0.0750, -0.02998
-0.1000, -0.08492
+ 0.0000,  0.11069
+ 0.0250,  0.06608
+ 0.0500,  0.01964
+ 0.0750, -0.02998
+ 0.1000, -0.08492
 
+# Rear solid-axle kinematic roll center height above ground vs. wheel jounce (+ = compression)
+# Columns: jounce [m], roll_center_height [m]
 [RC_HEIGHT_REAR]
 -0.1000,  0.34500
 -0.0750,  0.32000
 -0.0500,  0.29500
 -0.0250,  0.27000
-0.0000,  0.24500
-0.0250,  0.22000
-0.0500,  0.19500
-0.0750,  0.17000
-0.1000,  0.14500
+ 0.0000,  0.24500
+ 0.0250,  0.22000
+ 0.0500,  0.19500
+ 0.0750,  0.17000
+ 0.1000,  0.14500
 
+# Front kinematic pitch center height above ground vs. wheel jounce (anti-dive geometry)
+# Columns: jounce [m], pitch_center_height [m]
 [PC_HEIGHT_FRONT]
 -0.1000,  1.33996
 -0.0750,  0.93657
 -0.0500,  0.64395
 -0.0250,  0.39724
-0.0000,  0.16586
-0.0250, -0.07424
-0.0500, -0.35580
-0.0750, -0.50000
-0.1000, -0.50000
+ 0.0000,  0.16586
+ 0.0250, -0.07424
+ 0.0500, -0.35580
+ 0.0750, -0.50000
+ 0.1000, -0.50000
 
+# Rear leaf-spring kinematic pitch center height above ground vs. wheel jounce (anti-squat geometry)
+# Columns: jounce [m], pitch_center_height [m]
 [PC_HEIGHT_REAR]
 -0.1000,  0.83251
 -0.0750,  0.77958
 -0.0500,  0.72511
 -0.0250,  0.66982
-0.0000,  0.61445
-0.0250,  0.55981
-0.0500,  0.50690
-0.0750,  0.45710
-0.1000,  0.41252
+ 0.0000,  0.61445
+ 0.0250,  0.55981
+ 0.0500,  0.50690
+ 0.0750,  0.45710
+ 0.1000,  0.41252
 
+# Front bump steer: toe angle change vs. wheel jounce (+ = compression; + = toe-in, - = toe-out)
+# Columns: jounce [m], toe_change [rad]
 [BUMP_STEER_FRONT]
 -0.1000, -0.05498
 -0.0750, -0.03492
 -0.0500, -0.01962
 -0.0250, -0.00812
-0.0000,  0.00000
-0.0250,  0.00479
-0.0500,  0.00589
-0.0750,  0.00242
-0.1000, -0.00732
+ 0.0000,  0.00000
+ 0.0250,  0.00479
+ 0.0500,  0.00589
+ 0.0750,  0.00242
+ 0.1000, -0.00732
 
+# Rear bump steer: solid live axle has zero bump steer across jounce
+# Columns: jounce [m], toe_change [rad]
 [BUMP_STEER_REAR]
 -0.1000,  0.00000
 -0.0750,  0.00000
 -0.0500,  0.00000
 -0.0250,  0.00000
-0.0000,  0.00000
-0.0250,  0.00000
-0.0500,  0.00000
-0.0750,  0.00000
-0.1000,  0.00000
+ 0.0000,  0.00000
+ 0.0250,  0.00000
+ 0.0500,  0.00000
+ 0.0750,  0.00000
+ 0.1000,  0.00000
 
+# Front roll steer: axle steer angle vs. body roll angle (+ = right roll / left turn; + = steer left)
+# Columns: roll_angle [rad], axle_steer [rad]
 [ROLL_STEER_FRONT]
 -0.1500, -0.01689
 -0.1000, -0.01150
 -0.0500, -0.00581
-0.0000,  0.00000
-0.0500,  0.00581
-0.1000,  0.01150
-0.1500,  0.01689
+ 0.0000,  0.00000
+ 0.0500,  0.00581
+ 0.1000,  0.01150
+ 0.1500,  0.01689
 
+# Rear roll steer: solid-axle leaf-spring roll steer vs. body roll angle (+ = right roll; + = steer left)
+# Columns: roll_angle [rad], axle_steer [rad]
 [ROLL_STEER_REAR]
 -0.1500,  0.01257
 -0.1000,  0.00840
 -0.0500,  0.00420
-0.0000,  0.00000
-0.0500, -0.00420
-0.1000, -0.00840
-0.1500, -0.01257
+ 0.0000,  0.00000
+ 0.0500, -0.00420
+ 0.1000, -0.00840
+ 0.1500, -0.01257
 
+# Front suspension camber gain vs. wheel jounce (+ = top of tire tilts outward, - = inward)
+# Columns: jounce [m], camber_change [rad]
 [CAMBER_GAIN_FRONT]
 -0.1000,  0.14223
 -0.0750,  0.10357
 -0.0500,  0.06713
 -0.0250,  0.03264
-0.0000,  0.00000
-0.0250, -0.03077
-0.0500, -0.05947
-0.0750, -0.08564
-0.1000, -0.10842
+ 0.0000,  0.00000
+ 0.0250, -0.03077
+ 0.0500, -0.05947
+ 0.0750, -0.08564
+ 0.1000, -0.10842
 
+# Rear camber gain: solid live axle remains perpendicular to road (zero chassis-relative camber gain)
+# Columns: jounce [m], camber_change [rad]
 [CAMBER_GAIN_REAR]
 -0.1000,  0.00000
 -0.0750,  0.00000
 -0.0500,  0.00000
 -0.0250,  0.00000
-0.0000,  0.00000
-0.0250,  0.00000
-0.0500,  0.00000
-0.0750,  0.00000
-0.1000,  0.00000
+ 0.0000,  0.00000
+ 0.0250,  0.00000
+ 0.0500,  0.00000
+ 0.0750,  0.00000
+ 0.1000,  0.00000
 
-# ISO 8855 Ackermann Steer Lookup Tables: +handwheel = +roadwheel (left turn)
+# Front-left Ackermann steering linkage: handwheel angle -> FL roadwheel steer (+ = left turn)
+# Columns: handwheel_angle [rad], roadwheel_angle [rad]
 [STEER_FL]
 -6.2832, -0.33436
 -4.7124, -0.24513
 -3.1416, -0.16065
 -1.5708, -0.07931
-0.0000,  0.00000
-1.5708,  0.07812
-3.1416,  0.15574
-4.7124,  0.23346
-6.2832,  0.31183
+ 0.0000,  0.00000
+ 1.5708,  0.07812
+ 3.1416,  0.15574
+ 4.7124,  0.23346
+ 6.2832,  0.31183
 
+# Front-right Ackermann steering linkage: handwheel angle -> FR roadwheel steer (+ = left turn)
+# Columns: handwheel_angle [rad], roadwheel_angle [rad]
 [STEER_FR]
 -6.2832, -0.31183
 -4.7124, -0.23346
 -3.1416, -0.15574
 -1.5708, -0.07812
-0.0000,  0.00000
-1.5708,  0.07931
-3.1416,  0.16065
-4.7124,  0.24513
-6.2832,  0.33436
+ 0.0000,  0.00000
+ 1.5708,  0.07931
+ 3.1416,  0.16065
+ 4.7124,  0.24513
+ 6.2832,  0.33436
 
+# Front-left steer camber: camber change due to caster/KPI as FL roadwheel steers (+ = outward tilt, - = inward)
+# Columns: roadwheel_angle [rad], camber_change [rad]
 [STEER_CAMBER_FL]
 -0.6500,  0.00011
 -0.5000,  0.01624
 -0.3500,  0.02273
 -0.2000,  0.01944
 -0.1000,  0.01184
-0.0000,  0.00000
-0.1000, -0.01596
-0.2000, -0.03589
-0.3500, -0.07277
-0.5000, -0.11729
-0.6500, -0.16844
+ 0.0000,  0.00000
+ 0.1000, -0.01596
+ 0.2000, -0.03589
+ 0.3500, -0.07277
+ 0.5000, -0.11729
+ 0.6500, -0.16844
 
+# Front-right steer camber: camber change due to caster/KPI as FR roadwheel steers (+ = outward tilt, - = inward)
+# Columns: roadwheel_angle [rad], camber_change [rad]
 [STEER_CAMBER_FR]
 -0.6500, -0.16844
 -0.5000, -0.11729
 -0.3500, -0.07277
 -0.2000, -0.03589
 -0.1000, -0.01596
-0.0000,  0.00000
-0.1000,  0.01184
-0.2000,  0.01944
-0.3500,  0.02273
-0.5000,  0.01624
-0.6500,  0.00011
+ 0.0000,  0.00000
+ 0.1000,  0.01184
+ 0.2000,  0.01944
+ 0.3500,  0.02273
+ 0.5000,  0.01624
+ 0.6500,  0.00011
 
+# Front-left kingpin weight jacking: vertical jounce offset induced by steering FL wheel (+ = compression)
+# Columns: roadwheel_angle [rad], vertical_jacking [m]
 [STEER_JACK_FL]
 -0.6500, -0.01273
 -0.5000, -0.01009
 -0.3500, -0.00721
 -0.2000, -0.00418
 -0.1000, -0.00210
-0.0000,  0.00000
-0.1000,  0.00210
-0.2000,  0.00418
-0.3500,  0.00721
-0.5000,  0.01009
-0.6500,  0.01273
+ 0.0000,  0.00000
+ 0.1000,  0.00210
+ 0.2000,  0.00418
+ 0.3500,  0.00721
+ 0.5000,  0.01009
+ 0.6500,  0.01273
 
+# Front-right kingpin weight jacking: vertical jounce offset induced by steering FR wheel (+ = compression)
+# Columns: roadwheel_angle [rad], vertical_jacking [m]
 [STEER_JACK_FR]
 -0.6500,  0.01273
 -0.5000,  0.01009
 -0.3500,  0.00721
 -0.2000,  0.00418
 -0.1000,  0.00210
-0.0000,  0.00000
-0.1000, -0.00210
-0.2000, -0.00418
-0.3500, -0.00721
-0.5000, -0.01009
-0.6500,  0.01273
+ 0.0000,  0.00000
+ 0.1000, -0.00210
+ 0.2000, -0.00418
+ 0.3500, -0.00721
+ 0.5000, -0.01009
+ 0.6500, -0.01273
 
+# Front half-track scrub: lateral contact patch shift per side vs. wheel jounce (+ = wider track, - = narrower)
+# Columns: jounce [m], half_track_change [m]
 [TRACK_SCRUB_FRONT]
 -0.1000, -0.02276
 -0.0750, -0.01327
 -0.0500, -0.00644
 -0.0250, -0.00205
-0.0000, -0.00000
-0.0250, -0.00023
-0.0500, -0.00274
-0.0750, -0.00761
-0.1000, -0.01495
+ 0.0000, -0.00000
+ 0.0250, -0.00023
+ 0.0500, -0.00274
+ 0.0750, -0.00761
+ 0.1000, -0.01495
 
+# Rear half-track scrub: solid live axle has zero lateral track scrub across jounce
+# Columns: jounce [m], half_track_change [m]
 [TRACK_SCRUB_REAR]
 -0.1000,  0.00000
 -0.0750,  0.00000
 -0.0500,  0.00000
 -0.0250,  0.00000
-0.0000,  0.00000
-0.0250,  0.00000
-0.0500,  0.00000
-0.0750,  0.00000
-0.1000,  0.00000
+ 0.0000,  0.00000
+ 0.0250,  0.00000
+ 0.0500,  0.00000
+ 0.0750,  0.00000
+ 0.1000,  0.00000
 
+# Front wheel recession: longitudinal wheel center shift vs. jounce (+ = forward/+X, - = rearward/-X)
+# Columns: jounce [m], longitudinal_shift [m]
 [WHEEL_RECESSION_FRONT]
 -0.1000, -0.04889
 -0.0750, -0.02701
 -0.0500, -0.01275
 -0.0250, -0.00402
-0.0000,  0.00000
-0.0250, -0.00046
-0.0500, -0.00562
-0.0750, -0.01632
-0.1000, -0.03464
+ 0.0000,  0.00000
+ 0.0250, -0.00046
+ 0.0500, -0.00562
+ 0.0750, -0.01632
+ 0.1000, -0.03464
 
+# Rear wheel recession: leaf-spring shackle longitudinal wheel center shift vs. jounce (+ = forward/+X, - = rearward/-X)
+# Columns: jounce [m], longitudinal_shift [m]
 [WHEEL_RECESSION_REAR]
 -0.1000,  0.00641
 -0.0750,  0.00195
 -0.0500, -0.00055
 -0.0250, -0.00119
-0.0000,  0.00000
-0.0250,  0.00300
-0.0500,  0.00783
-0.0750,  0.01452
-0.1000,  0.02316
+ 0.0000,  0.00000
+ 0.0250,  0.00300
+ 0.0500,  0.00783
+ 0.0750,  0.01452
+ 0.1000,  0.02316
 `;
 
     const VEHICLE_PRESETS = {
@@ -1642,8 +1762,6 @@ maxHandwheelRad = 9.4248
     }
 
     function parseVehicleConfig(text) {
-      // Backwards-compatible defaults so any legacy vehicle .txt file without clutch
-      // or newer kinematic parameters loads and runs seamlessly.
       const cfg = {
         m: 1500,
         ms: 1320,
@@ -1882,7 +2000,6 @@ maxHandwheelRad = 9.4248
           wDriveshaft = frontSplit * wFront + (1 - frontSplit) * wRear;
         }
 
-        // Transmission input shaft speed [rad/s]
         const omega_in = Math.max(0, wDriveshaft) * totalRatio;
         const idleRPMVal = p.idleRPM ?? 850;
         const redlineRPMVal = p.redlineRPM ?? 6800;
@@ -1895,43 +2012,36 @@ maxHandwheelRad = 9.4248
         const rpm = (omega_e * 60) / (2 * Math.PI);
         this.engineRPM = rpm;
 
-        // Gillespie quadratic engine torque curve + idle governor + smooth rev-limiter
         const c_e = p.torqueCurveShape ?? 0.55;
         const peakRPM = Math.max(100, p.peakTorqueRPM || 4000);
         const normDiff = (rpm - peakRPM) / peakRPM;
         const T_wot = Math.max(0, p.maxTorque * (1 - c_e * normDiff * normDiff));
 
-        // Idle speed governor keeps ICE running smoothly when clutch is disengaged
         let T_idle_gov = 0;
         if (idleRad > 1.0 && omega_e < idleRad * 1.15) {
           T_idle_gov = Math.max(0, Math.min(0.45 * p.maxTorque, 0.35 * (idleRad - omega_e)));
         }
 
-        // Engine friction / pumping drag torque when off throttle
         const T_drag_eng = (clutchType === 'direct')
           ? 0.015 * p.maxTorque * (omega_e / Math.max(10, redlineRad))
           : 0.14 * p.maxTorque * (1 - u_th) * Math.tanh(omega_e / Math.max(10, idleRad));
 
-        // Smooth proportional rev-limiter (tapers combustion torque over last 150 rpm instead of slamming engine braking)
         const govBand = 150.0;
         const revLimiterGain = Math.max(0, Math.min(1, (redlineRPMVal - rpm) / govBand));
         const T_combustion = revLimiterGain * Math.max(u_th * T_wot, T_idle_gov);
         const T_eng_net = T_combustion - T_drag_eng;
 
-        // Determine clutch engagement u_clutch in [0, 1]
         let u_clutch = 1.0;
         if (clutchType === 'direct') {
           u_clutch = 1.0;
         } else if (clutchCtrl.mode === 'manual') {
           u_clutch = Math.max(0, Math.min(1, 1.0 - (clutchCtrl.pedalPct || 0) / 100.0));
         } else if (clutchType === 'centrifugal') {
-          // Centrifugal shoe clutch: engagement depends purely on engine RPM^2 flyweight force
           const rpmStart = p.engageStartRPM ?? Math.max(idleRPMVal + 450, 1600);
           const rpmFull  = p.fullLockRPM    ?? Math.max(rpmStart + 600, 2350);
           const normRPM  = Math.max(0, Math.min(1, (rpm - rpmStart) / Math.max(50, rpmFull - rpmStart)));
           u_clutch = Math.pow(normRPM, 1.5);
         } else {
-          // Automated friction launch & shift modulation
           const shiftWindow = p.shiftTime ?? 0.25;
           const shiftFactor = (this.shiftTimer > 0 && shiftWindow > 0)
             ? Math.max(0.15, 1.0 - Math.sin((this.shiftTimer / shiftWindow) * Math.PI) * 0.85)
@@ -1951,18 +2061,15 @@ maxHandwheelRad = 9.4248
           }
         }
 
-        // Smooth Stribeck/tanh friction clutch torque law
         const T_clutch_max = (clutchType === 'direct') ? p.maxTorque * 4.0 : p.maxTorque * 1.45;
         const dOmegaLock = ((p.clutchLockDeltaRPM ?? 60) * 2 * Math.PI) / 60;
         const slipOmega = omega_e - omega_in;
         const T_clutch = u_clutch * T_clutch_max * Math.tanh(slipOmega / Math.max(1.0, dOmegaLock));
 
-        // Flywheel angular acceleration d(omega_e)/dt
         let dOmega_e = (T_eng_net - T_clutch) / Ie;
         if (omega_e <= 0 && dOmega_e < 0) dOmega_e = 0;
         if (omega_e >= redlineRad * 1.03 && dOmega_e > 0) dOmega_e = 0;
 
-        // Slip power dissipated as heat in the clutch [W]
         const clutchSlipPower = Math.max(0, T_clutch * slipOmega);
 
         const T_axle_total = T_clutch * totalRatio * (p.drivetrainEff ?? 0.90);
@@ -2432,7 +2539,6 @@ maxHandwheelRad = 9.4248
         const [X, Y, psi, vx, vy, r] = state;
         const { station, latError, roadZ, gradeRad } = this.findCurrentStation(X, Y);
 
-        // Open-Loop Time-History Validation Mode (CarSim-style)
         if (this.mode === 'open_loop') {
           const cmd = this.sampleOpenLoopAtTime(simTime);
           const handwheelRad = Math.max(
@@ -2467,7 +2573,6 @@ maxHandwheelRad = 9.4248
           };
         }
 
-        // 1. Scale lookahead higher for low-Izz agile cars (FSAE) to prevent turn-in overshoot
         const agilityScale = Math.max(1.0, Math.min(1.65, Math.pow(1500 / Math.max(120, this.cfg.yawInertia), 0.22)));
         const Ld = (this.cfg.lookaheadMin + this.cfg.lookaheadGain * Math.max(0, vx)) * agilityScale;
         const targetStation = station + Ld;
@@ -2489,7 +2594,6 @@ maxHandwheelRad = 9.4248
         const dTrackingErr = dt > 0 ? (trackingErr - this.prevLatError) / dt : 0;
         this.prevLatError = trackingErr;
 
-        // 2. Active yaw-rate damping + sideslip counter-steer for low-inertia stability
         const roadHere = this.sampleRoadAtStation(station);
         const roadAhead = this.sampleRoadAtStation(station + 4.0);
         let dPsiRoad = roadAhead.psi - roadHere.psi;
@@ -2516,7 +2620,6 @@ maxHandwheelRad = 9.4248
         this.filteredHandwheel += alphaSteer * (rawHandwheel - this.filteredHandwheel);
         const handwheelRad = this.filteredHandwheel;
 
-        // 3. Multi-point speed preview so heavy braking triggers BEFORE tight corners
         const previewDist = Math.max(this.cfg.speedPreviewDist, Math.max(0, vx) * 1.35);
         let vGoal = this.sampleProfileAtStation(station + previewDist).v_goal;
         for (const frac of [0.25, 0.5, 0.75, 1.0]) {
@@ -2524,7 +2627,6 @@ maxHandwheelRad = 9.4248
           if (vSample < vGoal) vGoal = vSample;
         }
 
-        // 4. Stability traction control: cut throttle when lateral error or sideslip spikes
         const stabilityScale = Math.max(
           0.0,
           1.0 - Math.max(0, Math.abs(trackingErr) - 0.6) / 1.8 - Math.max(0, Math.abs(beta) - 0.12) / 0.25
@@ -2591,7 +2693,6 @@ maxHandwheelRad = 9.4248
       return new THREE.Vector3(x, z, -y);
     }
 
-    // Update the hover-over parameter preview & sample download label to match the active vehicle
     function updateVehicleHoverPreview(vParams) {
       const titleEl = document.getElementById('tooltip-vehicle-title');
       const preEl = document.getElementById('tooltip-vehicle-preview');
@@ -2648,7 +2749,6 @@ maxHandwheelRad = 9.4248
       const startPt = driver.sampleRoadAtStation(0);
       const startProf = driver.sampleProfileAtStation(0);
 
-      // In open-loop constant-speed tests, initialize vehicle speed & gear to v0 at t = 0
       let v0 = 0.0;
       if (driver.mode === 'open_loop' && driver.speedControl === 'closed_loop') {
         v0 = Math.max(0, driver.sampleOpenLoopAtTime(0).col3 || 0);
@@ -2706,27 +2806,11 @@ maxHandwheelRad = 9.4248
       const clutchLabel = cType === 'centrifugal'
         ? 'Centrifugal Clutch'
         : (cType === 'direct' ? 'Direct Drive' : `${numGears}-Spd Clutch`);
-      const modeTag = driver.mode === 'open_loop' ? ' [Open-Loop]' : '';
+      const modeTag = driver.mode === 'open_loop' ? ' [Open-Loop Skid Pad]' : '';
       document.getElementById('info-drivetrain').textContent = `${vParams.driveType || 'RWD'} • ${clutchLabel}${modeTag}`;
       document.getElementById('info-track-len').textContent = driver.mode === 'open_loop'
-        ? `${driver.getOpenLoopDuration().toFixed(1)}s OL / Skid Pad`
+        ? `${driver.getOpenLoopDuration().toFixed(1)}s OL (Skid Pad)`
         : `${driver.getTotalLength().toFixed(1)} m`;
-
-      // Sync Skid Pad toggle visual state when open_loop is active
-      const skidpadChk = document.getElementById('chk-force-skidpad');
-      if (skidpadChk) {
-        if (driver.mode === 'open_loop') {
-          skidpadChk.checked = true;
-          skidpadChk.disabled = true;
-          skidpadChk.title = 'Automatically enabled in open_loop driver mode';
-        } else {
-          if (skidpadChk.disabled) {
-            skidpadChk.checked = false;
-          }
-          skidpadChk.disabled = false;
-          skidpadChk.title = 'Switch ground to large asphalt skid pad';
-        }
-      }
 
       rebuildRoadMesh();
       rebuildVehicleDimensions();
@@ -2785,7 +2869,7 @@ maxHandwheelRad = 9.4248
     }
 
     // ========================================================================
-    // 6. THREE.JS WEBGL SCENE
+    // 6. THREE.JS WEBGL SCENE (Grass Road Course & Textured Open-Loop Skid Pad)
     // ========================================================================
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
@@ -2847,18 +2931,15 @@ maxHandwheelRad = 9.4248
       return tex;
     }
 
-    // Procedural asphalt skid-pad texture: fine aggregate noise + 25m major grid + 5m off-white dot grid
     function createSkidpadTexture() {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = 512;
       const ctx = canvas.getContext('2d');
 
-      // Dark asphalt base matching createAsphaltTexture()
       ctx.fillStyle = '#1e2229';
       ctx.fillRect(0, 0, 512, 512);
 
-      // Fine surface aggregate speckle for high-frequency speed perception
       for (let i = 0; i < 18000; i++) {
         const x = Math.random() * 512;
         const y = Math.random() * 512;
@@ -2867,20 +2948,25 @@ maxHandwheelRad = 9.4248
         ctx.fillRect(x, y, 2, 2);
       }
 
-      // Subtle 25m x 25m major tile boundary lines
       ctx.strokeStyle = 'rgba(226, 232, 240, 0.14)';
       ctx.lineWidth = 2;
-      ctx.strokeRect(1, 1, 510, 510);
+      ctx.strokeRect(0, 0, 512, 512);
 
-      // Regular 5x5 grid of crisp off-white dots (102.4px = 5.0 m spacing at 160x160 repeat over 4000m)
-      const step = 512 / 5;
-      ctx.fillStyle = 'rgba(241, 245, 249, 0.42)';
-      for (let ix = 0; ix < 5; ix++) {
-        for (let iy = 0; iy < 5; iy++) {
+      const gridDivs = 5;
+      const step = 512 / gridDivs;
+      for (let ix = 0; ix < gridDivs; ix++) {
+        for (let iy = 0; iy < gridDivs; iy++) {
           const cx = (ix + 0.5) * step;
           const cy = (iy + 0.5) * step;
+
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.14)';
           ctx.beginPath();
-          ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+          ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.55)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 3.0, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -2944,75 +3030,74 @@ maxHandwheelRad = 9.4248
     let roadGroup = new THREE.Group();
     scene.add(roadGroup);
 
+    function isSkidpadEnvironmentActive() {
+      const forceChk = document.getElementById('chk-force-skidpad');
+      return (driver && driver.mode === 'open_loop') || Boolean(forceChk && forceChk.checked);
+    }
+
+    function buildSkidpadMarkings(startPt) {
+      const startThree = isoToThree(startPt.X, startPt.Y, startPt.Z + 0.005);
+      const padGroup = new THREE.Group();
+      padGroup.position.copy(startThree);
+      padGroup.rotation.y = startPt.psi;
+
+      const lineMat = new THREE.MeshBasicMaterial({
+        color: 0xe2e8f0,
+        transparent: true,
+        opacity: 0.45,
+        side: THREE.DoubleSide
+      });
+      const accentMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.42,
+        side: THREE.DoubleSide
+      });
+
+      const startBar = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 8.0), lineMat);
+      startBar.rotation.x = -Math.PI / 2;
+      padGroup.add(startBar);
+
+      const launchAxis = new THREE.Mesh(new THREE.PlaneGeometry(120, 0.16), accentMat);
+      launchAxis.rotation.x = -Math.PI / 2;
+      launchAxis.position.set(60, 0, 0);
+      padGroup.add(launchAxis);
+
+      const ringGeo = new THREE.RingGeometry(29.85, 30.15, 96);
+      ringGeo.rotateX(-Math.PI / 2);
+      const circleMesh = new THREE.Mesh(ringGeo, lineMat);
+      circleMesh.position.set(0, 0, -30.0);
+      padGroup.add(circleMesh);
+
+      const centerDot = new THREE.Mesh(new THREE.CircleGeometry(0.45, 24), accentMat);
+      centerDot.rotation.x = -Math.PI / 2;
+      centerDot.position.set(0, 0.002, -30.0);
+      padGroup.add(centerDot);
+
+      roadGroup.add(padGroup);
+    }
+
     function rebuildRoadMesh() {
       while (roadGroup.children.length > 0) {
         const child = roadGroup.children[0];
         if (child.geometry) child.geometry.dispose();
-        if (child.material && child.material.dispose && child.material !== groundMat) {
-          child.material.dispose();
-        }
         roadGroup.remove(child);
       }
 
-      const forceSkidpad = document.getElementById('chk-force-skidpad')?.checked || false;
-      const useSkidpad = (driver && driver.mode === 'open_loop') || forceSkidpad;
+      const useSkidpad = isSkidpadEnvironmentActive();
+      const targetGroundMap = useSkidpad ? skidpadTexture : grassTexture;
+      if (groundMat.map !== targetGroundMap) {
+        groundMat.map = targetGroundMap;
+        groundMat.roughness = useSkidpad ? 0.86 : 0.92;
+        groundMat.needsUpdate = true;
+      }
+      hemiLight.groundColor.setHex(useSkidpad ? 0x1e293b : 0x365314);
 
       if (useSkidpad) {
-        // Transition ground plane to large textured asphalt skid pad with 5m off-white dot grid
-        groundMat.map = skidpadTexture;
-        groundMat.roughness = 0.86;
-        groundMat.needsUpdate = true;
-
         const startPt = driver ? driver.sampleRoadAtStation(0) : { X: 0, Y: 0, Z: 0, psi: 0 };
-        const originThree = isoToThree(startPt.X, startPt.Y, startPt.Z);
-        const padMarkings = new THREE.Group();
-        padMarkings.position.copy(originThree);
-        padMarkings.rotation.y = startPt.psi;
-
-        const paintMat = new THREE.MeshBasicMaterial({
-          color: 0xe2e8f0,
-          transparent: true,
-          opacity: 0.45,
-          side: THREE.DoubleSide
-        });
-        const accentMat = new THREE.MeshBasicMaterial({
-          color: 0x38bdf8,
-          transparent: true,
-          opacity: 0.45,
-          side: THREE.DoubleSide
-        });
-
-        // Start-origin crosshair & launch box aligned with initial vehicle heading
-        const crossLong = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 0.14), accentMat);
-        crossLong.rotation.x = -Math.PI / 2;
-        crossLong.position.y = 0.01;
-
-        const crossLat = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 6.0), paintMat);
-        crossLat.rotation.x = -Math.PI / 2;
-        crossLat.position.y = 0.01;
-
-        // R = 30 m constant-radius skid-pad reference circle tangent to start line (centered 30 m to the left, -Z in Three.js)
-        const skidRadius = 30.0;
-        const ringGeo = new THREE.RingGeometry(skidRadius - 0.15, skidRadius + 0.15, 96);
-        ringGeo.rotateX(-Math.PI / 2);
-        const ringMesh = new THREE.Mesh(ringGeo, paintMat);
-        ringMesh.position.set(0, 0.01, -skidRadius);
-
-        // Center dot of the R = 30 m skid-pad circle
-        const centerDotGeo = new THREE.CircleGeometry(0.45, 24);
-        centerDotGeo.rotateX(-Math.PI / 2);
-        const centerDot = new THREE.Mesh(centerDotGeo, accentMat);
-        centerDot.position.set(0, 0.01, -skidRadius);
-
-        padMarkings.add(crossLong, crossLat, ringMesh, centerDot);
-        roadGroup.add(padMarkings);
+        buildSkidpadMarkings(startPt);
         return;
       }
-
-      // Restore grass terrain & narrow proving-ground handling road for closed-loop experiments
-      groundMat.map = grassTexture;
-      groundMat.roughness = 0.92;
-      groundMat.needsUpdate = true;
 
       if (!driver || driver.road.length < 2) return;
 
@@ -3819,7 +3904,7 @@ maxHandwheelRad = 9.4248
     }
 
     // ========================================================================
-    // 11. UI EVENT HANDLERS, FILE UPLOADERS & CSV TELEMETRY EXPORT
+    // 11. UI EVENT HANDLERS, FILE UPLOADERS, IN-PLACE CONFIG EDITOR & EXPORT
     // ========================================================================
     function showToast(msg) {
       const el = document.getElementById('toast-banner');
@@ -3853,7 +3938,6 @@ maxHandwheelRad = 9.4248
       showToast('Simulation state & telemetry reset to t = 0.00s');
     });
 
-    // Unified Vehicle Preset Switching (Updates 3D Body Style + Parameters + Hover Menu + Sample Download)
     document.getElementById('select-vehicle-preset').addEventListener('change', (e) => {
       const key = e.target.value;
       const preset = VEHICLE_PRESETS[key];
@@ -3870,7 +3954,7 @@ maxHandwheelRad = 9.4248
       document.getElementById('filename-vehicle').textContent = preset.filename;
       const statusEl = document.getElementById('status-vehicle');
       statusEl.textContent = 'Preset';
-      statusEl.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400';
+      statusEl.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-400 shrink-0';
 
       userZoomDist = key === 'sedan' ? 7.8 : 5.4;
 
@@ -3888,10 +3972,6 @@ maxHandwheelRad = 9.4248
       cameraMode = e.target.value;
     });
 
-    document.getElementById('chk-force-skidpad').addEventListener('change', () => {
-      rebuildRoadMesh();
-    });
-
     document.getElementById('select-clutch-mode').addEventListener('change', (e) => {
       clutchControlMode = e.target.value;
       const box = document.getElementById('manual-clutch-box');
@@ -3907,47 +3987,431 @@ maxHandwheelRad = 9.4248
       document.getElementById('val-manual-clutch').textContent = `${manualClutchPedalPct}%`;
     });
 
+    document.getElementById('chk-force-skidpad').addEventListener('change', () => {
+      rebuildRoadMesh();
+      showToast(isSkidpadEnvironmentActive()
+        ? 'Switched viewport to textured asphalt skid pad.'
+        : 'Restored proving-ground road & grass environment.');
+    });
+
     document.getElementById('btn-toggle-drawer').addEventListener('click', () => {
       const drawer = document.getElementById('left-drawer');
       const isHidden = drawer.classList.toggle('hidden');
       document.getElementById('label-drawer-toggle').textContent = isHidden ? 'Hidden' : 'Shown';
     });
 
-    // About This Simulator Hover / Click Popover Logic
-    (function initAboutPopup() {
+    // ========================================================================
+    // IN-PLACE POP-UP CONFIG FILE EDITOR (Comment Highlighting + Shortcuts)
+    // ========================================================================
+    (function initConfigEditorModal() {
+      const modal = document.getElementById('config-editor-modal');
+      const textarea = document.getElementById('config-editor-textarea');
+      const highlight = document.getElementById('config-editor-highlight');
+      const titleEl = document.getElementById('editor-title');
+      const badgeEl = document.getElementById('editor-filename-badge');
+      const dotEl = document.getElementById('editor-dot');
+      const lineCountEl = document.getElementById('editor-line-count');
+
+      let activeConfigTarget = null;
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function renderSyntaxHighlight() {
+        const text = textarea.value;
+        const lines = text.split('\n');
+        lineCountEl.textContent = `${lines.length} lines`;
+
+        const htmlLines = lines.map((line) => {
+          const hashIdx = line.indexOf('#');
+          if (hashIdx === -1) {
+            return `<span class="tok-code">${escapeHtml(line)}</span>`;
+          }
+          const codePart = line.slice(0, hashIdx);
+          const commentPart = line.slice(hashIdx);
+          return `<span class="tok-code">${escapeHtml(codePart)}</span><span class="tok-comment">${escapeHtml(commentPart)}</span>`;
+        });
+
+        highlight.innerHTML = htmlLines.join('\n') + (text.endsWith('\n') ? '\n ' : '');
+        highlight.scrollTop = textarea.scrollTop;
+        highlight.scrollLeft = textarea.scrollLeft;
+      }
+
+      function getTargetMeta(target) {
+        if (target === 'vehicle') {
+          const preset = VEHICLE_PRESETS[activePresetKey] || VEHICLE_PRESETS.sedan;
+          const fname = isCustomVehicleFile ? customVehicleFileName : preset.downloadName;
+          return {
+            title: 'Edit Vehicle Configuration',
+            filename: fname,
+            dotClass: 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0',
+            text: rawVehicleText
+          };
+        }
+        if (target === 'road') {
+          const displayed = document.getElementById('filename-road').textContent.split(' ')[0] || 'default_road.txt';
+          return {
+            title: 'Edit Road Centerline Geometry',
+            filename: displayed,
+            dotClass: 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0',
+            text: rawRoadText
+          };
+        }
+        const displayed = document.getElementById('filename-driver').textContent.split(' ')[0] || 'default_driver.txt';
+        return {
+          title: 'Edit Driver Controller & Profile',
+          filename: displayed,
+          dotClass: 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0',
+          text: rawDriverText
+        };
+      }
+
+      function openConfigEditor(target) {
+        activeConfigTarget = target;
+        const meta = getTargetMeta(target);
+        titleEl.textContent = meta.title;
+        badgeEl.textContent = meta.filename;
+        dotEl.className = meta.dotClass;
+
+        textarea.value = meta.text;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        renderSyntaxHighlight();
+
+        textarea.scrollTop = 0;
+        textarea.scrollLeft = 0;
+        highlight.scrollTop = 0;
+        highlight.scrollLeft = 0;
+        textarea.focus();
+        textarea.setSelectionRange(0, 0);
+      }
+
+      function closeConfigEditor() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        activeConfigTarget = null;
+      }
+
+      function applyEditorChanges() {
+        if (!activeConfigTarget) return;
+        const updatedText = textarea.value;
+
+        if (activeConfigTarget === 'vehicle') {
+          rawVehicleText = updatedText;
+          const preset = VEHICLE_PRESETS[activePresetKey] || VEHICLE_PRESETS.sedan;
+          if (!isCustomVehicleFile) {
+            isCustomVehicleFile = true;
+            customVehicleFileName = preset.downloadName;
+          }
+          document.getElementById('filename-vehicle').textContent = `${customVehicleFileName} (Edited)`;
+          const statusEl = document.getElementById('status-vehicle');
+          statusEl.textContent = 'Edited';
+          statusEl.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 shrink-0';
+        } else if (activeConfigTarget === 'road') {
+          rawRoadText = updatedText;
+          const baseName = badgeEl.textContent || 'default_road.txt';
+          document.getElementById('filename-road').textContent = `${baseName} (Edited)`;
+          const statusEl = document.getElementById('status-road');
+          statusEl.textContent = 'Edited';
+          statusEl.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 shrink-0';
+        } else if (activeConfigTarget === 'driver') {
+          rawDriverText = updatedText;
+          const baseName = badgeEl.textContent || 'default_driver.txt';
+          document.getElementById('filename-driver').textContent = `${baseName} (Edited)`;
+          const statusEl = document.getElementById('status-driver');
+          statusEl.textContent = 'Edited';
+          statusEl.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 shrink-0';
+        }
+
+        const label = badgeEl.textContent;
+        closeConfigEditor();
+        setRunningState(false);
+        initSimulation();
+        showToast(`Applied edits to ${label} and reset simulation.`);
+      }
+
+      function toggleLineComments() {
+        const val = textarea.value;
+        const selStart = textarea.selectionStart;
+        const selEnd = textarea.selectionEnd;
+
+        const blockStart = val.lastIndexOf('\n', selStart - 1) + 1;
+        let blockEnd = val.indexOf('\n', selEnd);
+        if (blockEnd === -1) blockEnd = val.length;
+        if (selEnd > selStart && val[selEnd - 1] === '\n') {
+          blockEnd = selEnd - 1;
+        }
+
+        const blockText = val.slice(blockStart, blockEnd);
+        const lines = blockText.split('\n');
+        const nonEmptyLines = lines.filter((l) => l.trim().length > 0);
+        const allCommented = nonEmptyLines.length > 0 && nonEmptyLines.every((l) => l.trimStart().startsWith('#'));
+
+        const transformedLines = lines.map((line) => {
+          if (line.trim().length === 0) return line;
+          if (allCommented) {
+            return line.replace(/^(\s*)#\s?/, '$1');
+          }
+          const indentMatch = line.match(/^(\s*)/);
+          const indent = indentMatch ? indentMatch[1] : '';
+          return `${indent}# ${line.slice(indent.length)}`;
+        });
+
+        const replacement = transformedLines.join('\n');
+        textarea.setSelectionRange(blockStart, blockEnd);
+        if (!document.execCommand('insertText', false, replacement)) {
+          textarea.setRangeText(replacement, blockStart, blockEnd, 'select');
+        }
+        textarea.setSelectionRange(blockStart, blockStart + replacement.length);
+        renderSyntaxHighlight();
+      }
+
+      function handleTabIndentation(isOutdent) {
+        const val = textarea.value;
+        const selStart = textarea.selectionStart;
+        const selEnd = textarea.selectionEnd;
+
+        if (selStart === selEnd && !isOutdent) {
+          if (!document.execCommand('insertText', false, '  ')) {
+            textarea.setRangeText('  ', selStart, selEnd, 'end');
+          }
+          renderSyntaxHighlight();
+          return;
+        }
+
+        const blockStart = val.lastIndexOf('\n', selStart - 1) + 1;
+        let blockEnd = val.indexOf('\n', selEnd);
+        if (blockEnd === -1) blockEnd = val.length;
+        if (selEnd > selStart && val[selEnd - 1] === '\n') {
+          blockEnd = selEnd - 1;
+        }
+
+        const blockText = val.slice(blockStart, blockEnd);
+        const lines = blockText.split('\n');
+        const transformedLines = lines.map((line) => {
+          if (isOutdent) {
+            return line.replace(/^(  |\t| )/, '');
+          }
+          return '  ' + line;
+        });
+
+        const replacement = transformedLines.join('\n');
+        textarea.setSelectionRange(blockStart, blockEnd);
+        if (!document.execCommand('insertText', false, replacement)) {
+          textarea.setRangeText(replacement, blockStart, blockEnd, 'select');
+        }
+        textarea.setSelectionRange(blockStart, blockStart + replacement.length);
+        renderSyntaxHighlight();
+      }
+
+      document.querySelectorAll('[data-edit-config]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openConfigEditor(btn.getAttribute('data-edit-config'));
+        });
+      });
+
+      textarea.addEventListener('input', renderSyntaxHighlight);
+      textarea.addEventListener('scroll', () => {
+        highlight.scrollTop = textarea.scrollTop;
+        highlight.scrollLeft = textarea.scrollLeft;
+      });
+
+      textarea.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === '/' || e.code === 'Slash')) {
+          e.preventDefault();
+          toggleLineComments();
+          return;
+        }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          handleTabIndentation(e.shiftKey);
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          applyEditorChanges();
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeConfigEditor();
+        }
+      });
+
+      document.getElementById('btn-editor-apply').addEventListener('click', applyEditorChanges);
+      document.getElementById('btn-editor-cancel').addEventListener('click', closeConfigEditor);
+      document.getElementById('btn-close-editor').addEventListener('click', closeConfigEditor);
+      document.getElementById('btn-editor-download').addEventListener('click', () => {
+        const fname = badgeEl.textContent || 'config.txt';
+        triggerDownload(textarea.value, fname, 'text/plain');
+        showToast(`Saved ${fname} to disk.`);
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeConfigEditor();
+      });
+    })();
+
+    // ========================================================================
+    // DRAGGABLE, COLLAPSIBLE & RESIZABLE UI PANELS
+    // ========================================================================
+    (function initMovableCollapsiblePanels() {
+      let activeDragPanel = null;
+      let dragOffsetX = 0;
+      let dragOffsetY = 0;
+
+      document.querySelectorAll('[data-drag-target]').forEach((handle) => {
+        handle.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button, input, select, a')) return;
+          const panel = document.getElementById(handle.getAttribute('data-drag-target'));
+          if (!panel) return;
+
+          const rect = panel.getBoundingClientRect();
+          panel.style.left = `${rect.left}px`;
+          panel.style.top = `${rect.top}px`;
+          panel.style.right = 'auto';
+          panel.style.bottom = 'auto';
+          panel.style.width = `${rect.width}px`;
+
+          activeDragPanel = panel;
+          dragOffsetX = e.clientX - rect.left;
+          dragOffsetY = e.clientY - rect.top;
+          e.preventDefault();
+        });
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!activeDragPanel) return;
+        const rect = activeDragPanel.getBoundingClientRect();
+        const maxLeft = Math.max(0, window.innerWidth - Math.min(rect.width, 140));
+        const maxTop = Math.max(0, window.innerHeight - 40);
+        const nextLeft = Math.max(0, Math.min(maxLeft, e.clientX - dragOffsetX));
+        const nextTop = Math.max(0, Math.min(maxTop, e.clientY - dragOffsetY));
+        activeDragPanel.style.left = `${nextLeft}px`;
+        activeDragPanel.style.top = `${nextTop}px`;
+      });
+
+      window.addEventListener('pointerup', () => {
+        activeDragPanel = null;
+      });
+
+      document.querySelectorAll('[data-collapse-target]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const bodyEl = document.getElementById(btn.getAttribute('data-collapse-target'));
+          if (!bodyEl) return;
+          const panelEl = bodyEl.parentElement;
+          const isCollapsed = bodyEl.classList.toggle('hidden');
+          btn.textContent = isCollapsed ? '+' : '−';
+
+          if (panelEl) {
+            if (isCollapsed) {
+              panelEl.dataset.expandedHeight = panelEl.style.height || '';
+              panelEl.style.height = 'auto';
+              panelEl.style.minHeight = '0px';
+            } else {
+              panelEl.style.height = panelEl.dataset.expandedHeight || '';
+              panelEl.style.minHeight = '';
+            }
+          }
+        });
+      });
+
+      let activeResizePanel = null;
+      let resizeStartX = 0;
+      let resizeStartY = 0;
+      let resizeStartW = 0;
+      let resizeStartH = 0;
+
+      document.querySelectorAll('[data-resize-target]').forEach((grip) => {
+        grip.addEventListener('pointerdown', (e) => {
+          const panel = document.getElementById(grip.getAttribute('data-resize-target'));
+          if (!panel) return;
+          const rect = panel.getBoundingClientRect();
+          panel.style.left = `${rect.left}px`;
+          panel.style.top = `${rect.top}px`;
+          panel.style.right = 'auto';
+          panel.style.bottom = 'auto';
+          panel.style.width = `${rect.width}px`;
+          panel.style.height = `${rect.height}px`;
+
+          activeResizePanel = panel;
+          resizeStartX = e.clientX;
+          resizeStartY = e.clientY;
+          resizeStartW = rect.width;
+          resizeStartH = rect.height;
+          e.preventDefault();
+          e.stopPropagation();
+        });
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!activeResizePanel) return;
+        const rect = activeResizePanel.getBoundingClientRect();
+        const maxW = window.innerWidth - rect.left - 8;
+        const maxH = window.innerHeight - rect.top - 8;
+        const newW = Math.max(220, Math.min(maxW, resizeStartW + (e.clientX - resizeStartX)));
+        const newH = Math.max(44, Math.min(maxH, resizeStartH + (e.clientY - resizeStartY)));
+        activeResizePanel.style.width = `${newW}px`;
+        activeResizePanel.style.height = `${newH}px`;
+      });
+
+      window.addEventListener('pointerup', () => {
+        activeResizePanel = null;
+      });
+    })();
+
+    // ========================================================================
+    // ABOUT THIS SIMULATOR POPOVER (HOVER + CLICK TOGGLE)
+    // ========================================================================
+    (function initAboutSimulatorPopup() {
       const btn = document.getElementById('btn-about-sim');
       const popup = document.getElementById('about-sim-popup');
       const closeBtn = document.getElementById('btn-close-about');
       if (!btn || !popup) return;
 
       let pinnedOpen = false;
-      let hideTimeout = null;
+      let hoverTimer = null;
 
-      const positionPopup = () => {
+      function positionPopup() {
         const rect = btn.getBoundingClientRect();
-        const left = Math.max(12, Math.min(window.innerWidth - 456, rect.left));
+        const left = Math.max(12, Math.min(window.innerWidth - 462, rect.left));
         const top = Math.min(window.innerHeight - 120, rect.bottom + 8);
         popup.style.left = `${left}px`;
         popup.style.top = `${top}px`;
-      };
+      }
 
-      const showPopup = () => {
-        clearTimeout(hideTimeout);
+      function showPopup() {
         positionPopup();
         popup.classList.remove('hidden');
-      };
+      }
 
-      const scheduleHide = () => {
-        if (pinnedOpen) return;
-        clearTimeout(hideTimeout);
-        hideTimeout = setTimeout(() => {
-          popup.classList.add('hidden');
-        }, 180);
-      };
+      function hidePopup() {
+        if (!pinnedOpen) popup.classList.add('hidden');
+      }
 
-      btn.addEventListener('pointerdown', (e) => e.stopPropagation());
-      btn.addEventListener('mouseenter', showPopup);
-      btn.addEventListener('mouseleave', scheduleHide);
+      btn.addEventListener('mouseenter', () => {
+        clearTimeout(hoverTimer);
+        showPopup();
+      });
+
+      btn.addEventListener('mouseleave', () => {
+        hoverTimer = setTimeout(hidePopup, 180);
+      });
+
+      popup.addEventListener('mouseenter', () => {
+        clearTimeout(hoverTimer);
+      });
+
+      popup.addEventListener('mouseleave', () => {
+        hoverTimer = setTimeout(hidePopup, 180);
+      });
 
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -3959,11 +4423,6 @@ maxHandwheelRad = 9.4248
         }
       });
 
-      popup.addEventListener('mouseenter', () => {
-        clearTimeout(hideTimeout);
-      });
-      popup.addEventListener('mouseleave', scheduleHide);
-
       if (closeBtn) {
         closeBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -3972,558 +4431,166 @@ maxHandwheelRad = 9.4248
         });
       }
 
-      document.addEventListener('click', (e) => {
-        if (!popup.contains(e.target) && e.target !== btn) {
+      window.addEventListener('pointerdown', (e) => {
+        if (pinnedOpen && !popup.contains(e.target) && e.target !== btn) {
           pinnedOpen = false;
           popup.classList.add('hidden');
         }
       });
     })();
 
-    // ========================================================================
-    // DRAGGABLE & COLLAPSIBLE FLOATING PANELS
-    // ========================================================================
-    function initDraggableAndCollapsiblePanels() {
-      document.querySelectorAll('[data-collapse-target]').forEach((btn) => {
-        btn.addEventListener('pointerdown', (e) => e.stopPropagation());
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const bodyId = btn.getAttribute('data-collapse-target');
-          const bodyEl = document.getElementById(bodyId);
-          if (!bodyEl) return;
-          const collapsed = bodyEl.classList.toggle('hidden');
-          btn.textContent = collapsed ? '+' : '−';
-        });
-      });
-
-      let activePanel = null;
-      let dragOffsetX = 0;
-      let dragOffsetY = 0;
-
-      document.querySelectorAll('[data-drag-target]').forEach((handle) => {
-        handle.addEventListener('pointerdown', (e) => {
-          if (e.target.closest('button')) return;
-          e.stopPropagation();
-          const panelId = handle.getAttribute('data-drag-target');
-          const panel = document.getElementById(panelId);
-          if (!panel) return;
-
-          const rect = panel.getBoundingClientRect();
-          panel.style.left = `${rect.left}px`;
-          panel.style.top = `${rect.top}px`;
-          panel.style.width = `${rect.width}px`;
-          panel.style.right = 'auto';
-          panel.style.bottom = 'auto';
-
-          activePanel = panel;
-          dragOffsetX = e.clientX - rect.left;
-          dragOffsetY = e.clientY - rect.top;
-          handle.setPointerCapture(e.pointerId);
-        });
-
-        handle.addEventListener('pointermove', (e) => {
-          if (!activePanel) return;
-          e.stopPropagation();
-          const rect = activePanel.getBoundingClientRect();
-          const maxLeft = Math.max(0, window.innerWidth - rect.width);
-          const maxTop = Math.max(0, window.innerHeight - rect.height);
-          const nextLeft = Math.max(0, Math.min(maxLeft, e.clientX - dragOffsetX));
-          const nextTop = Math.max(0, Math.min(maxTop, e.clientY - dragOffsetY));
-          activePanel.style.left = `${nextLeft}px`;
-          activePanel.style.top = `${nextTop}px`;
-        });
-
-        const stopDrag = (e) => {
-          if (!activePanel) return;
-          e.stopPropagation();
-          activePanel = null;
-        };
-        handle.addEventListener('pointerup', stopDrag);
-        handle.addEventListener('pointercancel', stopDrag);
-      });
-
-      let resizingPanel = null;
-      let startX = 0, startY = 0, startW = 0, startH = 0;
-
-      document.querySelectorAll('[data-resize-target]').forEach((grip) => {
-        grip.addEventListener('pointerdown', (e) => {
-          e.stopPropagation();
-          const panelId = grip.getAttribute('data-resize-target');
-          const panel = document.getElementById(panelId);
-          if (!panel) return;
-
-          const rect = panel.getBoundingClientRect();
-          panel.style.left = `${rect.left}px`;
-          panel.style.top = `${rect.top}px`;
-          panel.style.width = `${rect.width}px`;
-          panel.style.height = `${rect.height}px`;
-          panel.style.maxHeight = 'none';
-          panel.style.right = 'auto';
-          panel.style.bottom = 'auto';
-
-          resizingPanel = panel;
-          startX = e.clientX;
-          startY = e.clientY;
-          startW = rect.width;
-          startH = rect.height;
-          grip.setPointerCapture(e.pointerId);
-        });
-
-        grip.addEventListener('pointermove', (e) => {
-          if (!resizingPanel) return;
-          e.stopPropagation();
-          const rect = resizingPanel.getBoundingClientRect();
-          const maxW = window.innerWidth - rect.left - 8;
-          const maxH = window.innerHeight - rect.top - 8;
-          const nextW = Math.max(220, Math.min(maxW, startW + (e.clientX - startX)));
-          const nextH = Math.max(48, Math.min(maxH, startH + (e.clientY - startY)));
-          resizingPanel.style.width = `${nextW}px`;
-          resizingPanel.style.height = `${nextH}px`;
-        });
-
-        const stopResize = (e) => {
-          if (!resizingPanel) return;
-          e.stopPropagation();
-          resizingPanel = null;
-        };
-        grip.addEventListener('pointerup', stopResize);
-        grip.addEventListener('pointercancel', stopResize);
-      });
-    }
-    initDraggableAndCollapsiblePanels();
-
-    // ========================================================================
-    // FILE UPLOAD HANDLERS (Vehicle, Road, Driver & Custom .OBJ/.STL Meshes)
-    // ========================================================================
-    function bindTextFileUpload(inputId, filenameId, statusId, onLoaded) {
-      const inputEl = document.getElementById(inputId);
-      if (!inputEl) return;
-      inputEl.addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-          const text = await file.text();
-          onLoaded(text, file.name);
-          document.getElementById(filenameId).textContent = file.name;
-          const statusEl = document.getElementById(statusId);
-          statusEl.textContent = 'Custom';
-          statusEl.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-sky-950 text-sky-300';
-          setRunningState(false);
-          initSimulation();
-          showToast(`Loaded ${file.name} and reset simulation.`);
-        } catch (err) {
-          showToast(`Error reading ${file.name}: ${err.message}`);
-        }
-      });
+    function readTextFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => callback(e.target.result, file.name);
+      reader.readAsText(file);
     }
 
-    bindTextFileUpload('input-vehicle', 'filename-vehicle', 'status-vehicle', (text, fileName) => {
-      rawVehicleText = text;
-      isCustomVehicleFile = true;
-      customVehicleFileName = fileName;
-    });
-
-    bindTextFileUpload('input-road', 'filename-road', 'status-road', (text) => {
-      rawRoadText = text;
-    });
-
-    bindTextFileUpload('input-driver', 'filename-driver', 'status-driver', (text) => {
-      rawDriverText = text;
-    });
-
-    // ========================================================================
-    // IN-PLACE POP-UP CONFIG FILE EDITOR (Comment Highlighting + Shortcuts)
-    // ========================================================================
-    (function initConfigFileEditor() {
-      const modal = document.getElementById('config-editor-modal');
-      const textarea = document.getElementById('config-editor-textarea');
-      const backdrop = document.getElementById('config-editor-backdrop');
-      const titleEl = document.getElementById('editor-modal-title');
-      const badgeEl = document.getElementById('editor-filename-badge');
-      const dotEl = document.getElementById('editor-dot');
-      const lineCountEl = document.getElementById('editor-line-count');
-      if (!modal || !textarea || !backdrop) return;
-
-      let activeConfigType = null; // 'vehicle' | 'road' | 'driver'
-
-      function escapeHtml(str) {
-        return str
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
-      }
-
-      // Render # comments (including inline # comments) in slate-grey and active code in crisp white
-      function renderHighlightedText(text) {
-        const lines = text.split('\n');
-        const htmlLines = lines.map((line) => {
-          const hashIdx = line.indexOf('#');
-          if (hashIdx === -1) {
-            return `<span class="tok-code">${escapeHtml(line)}</span>`;
-          }
-          const codePart = line.slice(0, hashIdx);
-          const commentPart = line.slice(hashIdx);
-          return `<span class="tok-code">${escapeHtml(codePart)}</span><span class="tok-comment">${escapeHtml(commentPart)}</span>`;
-        });
-        // Trailing newline ensures last empty line matches textarea scroll height
-        return htmlLines.join('\n') + (text.endsWith('\n') ? ' ' : '');
-      }
-
-      function syncHighlightAndStats() {
-        const val = textarea.value;
-        backdrop.innerHTML = renderHighlightedText(val);
-        const lines = val.split('\n').length;
-        lineCountEl.textContent = `${lines} line${lines === 1 ? '' : 's'}`;
-        backdrop.scrollTop = textarea.scrollTop;
-        backdrop.scrollLeft = textarea.scrollLeft;
-      }
-
-      function getConfigMeta(type) {
-        if (type === 'vehicle') {
-          const preset = VEHICLE_PRESETS[activePresetKey] || VEHICLE_PRESETS.sedan;
-          const fname = isCustomVehicleFile ? customVehicleFileName : preset.downloadName;
-          return {
-            title: 'Edit Vehicle Parameters',
-            filename: fname,
-            dotClass: 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0',
-            text: rawVehicleText
-          };
-        }
-        if (type === 'road') {
-          const disp = document.getElementById('filename-road').textContent.split(' ')[0] || 'default_road.txt';
-          return {
-            title: 'Edit Road Centerline Geometry',
-            filename: disp,
-            dotClass: 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0',
-            text: rawRoadText
-          };
-        }
-        const disp = document.getElementById('filename-driver').textContent.split(' ')[0] || 'default_driver.txt';
-        return {
-          title: 'Edit Driver Profile & Open-Loop Table',
-          filename: disp,
-          dotClass: 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0',
-          text: rawDriverText
-        };
-      }
-
-      function openConfigEditor(type) {
-        activeConfigType = type;
-        const meta = getConfigMeta(type);
-        titleEl.textContent = meta.title;
-        badgeEl.textContent = meta.filename;
-        dotEl.className = meta.dotClass;
-        textarea.value = meta.text;
-        syncHighlightAndStats();
-
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        setTimeout(() => {
-          textarea.focus();
-          textarea.setSelectionRange(0, 0);
-          textarea.scrollTop = 0;
-          textarea.scrollLeft = 0;
-          syncHighlightAndStats();
-        }, 10);
-      }
-
-      function closeConfigEditor() {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        activeConfigType = null;
-      }
-
-      function applyEditorChanges() {
-        if (!activeConfigType) return;
-        const editedText = textarea.value;
-        const meta = getConfigMeta(activeConfigType);
-
-        if (activeConfigType === 'vehicle') {
-          rawVehicleText = editedText;
-          isCustomVehicleFile = true;
-          customVehicleFileName = meta.filename;
-          document.getElementById('filename-vehicle').textContent = `${meta.filename} (Edited)`;
-          const st = document.getElementById('status-vehicle');
-          st.textContent = 'Edited';
-          st.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 shrink-0';
-        } else if (activeConfigType === 'road') {
-          rawRoadText = editedText;
-          document.getElementById('filename-road').textContent = `${meta.filename} (Edited)`;
-          const st = document.getElementById('status-road');
-          st.textContent = 'Edited';
-          st.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 shrink-0';
-        } else if (activeConfigType === 'driver') {
-          rawDriverText = editedText;
-          document.getElementById('filename-driver').textContent = `${meta.filename} (Edited)`;
-          const st = document.getElementById('status-driver');
-          st.textContent = 'Edited';
-          st.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 shrink-0';
-        }
-
-        const appliedName = meta.filename;
-        closeConfigEditor();
+    document.getElementById('input-vehicle').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      readTextFile(file, (text, name) => {
+        rawVehicleText = text;
+        isCustomVehicleFile = true;
+        customVehicleFileName = name;
+        document.getElementById('filename-vehicle').textContent = name;
+        const statusEl = document.getElementById('status-vehicle');
+        statusEl.textContent = 'Custom';
+        statusEl.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 shrink-0';
         setRunningState(false);
         initSimulation();
-        showToast(`Applied changes to ${appliedName} and reset simulation.`);
-      }
-
-      // Replace text range while preserving native browser Undo/Redo stack when available
-      function replaceTextareaRange(start, end, replacement, nextSelStart, nextSelEnd) {
-        textarea.focus();
-        textarea.setSelectionRange(start, end);
-        let usedExec = false;
-        try {
-          usedExec = document.execCommand('insertText', false, replacement);
-        } catch (err) {
-          usedExec = false;
-        }
-        if (!usedExec) {
-          textarea.setRangeText(replacement, start, end, 'select');
-        }
-        textarea.setSelectionRange(nextSelStart, nextSelEnd);
-        syncHighlightAndStats();
-      }
-
-      // Toggle # comment on all lines touched by selection (Ctrl+/ or Cmd+/)
-      function toggleLineComments() {
-        const val = textarea.value;
-        const selStart = textarea.selectionStart;
-        const selEnd = textarea.selectionEnd;
-
-        const blockStart = val.lastIndexOf('\n', selStart - 1) + 1;
-        let blockEnd = val.indexOf('\n', selEnd);
-        if (blockEnd === -1) blockEnd = val.length;
-        // If selection ends right at the start of a new line (and isn't empty), exclude that trailing line
-        if (selEnd > selStart && selEnd > 0 && val[selEnd - 1] === '\n') {
-          blockEnd = selEnd - 1;
-        }
-
-        const blockText = val.slice(blockStart, blockEnd);
-        const lines = blockText.split('\n');
-        const nonEmptyLines = lines.filter(l => l.trim().length > 0);
-        const allCommented = nonEmptyLines.length > 0 && nonEmptyLines.every(l => /^\s*#/.test(l));
-
-        let firstLineDelta = 0;
-        let totalDelta = 0;
-
-        const updatedLines = lines.map((line, idx) => {
-          if (line.trim().length === 0 && lines.length > 1) return line;
-          let nextLine;
-          if (allCommented) {
-            nextLine = line.replace(/^(\s*)#\s?/, '$1');
-          } else {
-            nextLine = line.replace(/^(\s*)/, '$1# ');
-          }
-          const delta = nextLine.length - line.length;
-          if (idx === 0) firstLineDelta = delta;
-          totalDelta += delta;
-          return nextLine;
-        });
-
-        const replacement = updatedLines.join('\n');
-        const nextStart = Math.max(blockStart, selStart + firstLineDelta);
-        const nextEnd = Math.max(nextStart, selEnd + totalDelta);
-        replaceTextareaRange(blockStart, blockEnd, replacement, nextStart, nextEnd);
-      }
-
-      // Tab / Shift+Tab 2-space indentation without losing focus
-      function handleTabIndentation(isShift) {
-        const val = textarea.value;
-        const selStart = textarea.selectionStart;
-        const selEnd = textarea.selectionEnd;
-
-        if (selStart === selEnd && !isShift) {
-          replaceTextareaRange(selStart, selEnd, '  ', selStart + 2, selStart + 2);
-          return;
-        }
-
-        const blockStart = val.lastIndexOf('\n', selStart - 1) + 1;
-        let blockEnd = val.indexOf('\n', selEnd);
-        if (blockEnd === -1) blockEnd = val.length;
-
-        const blockText = val.slice(blockStart, blockEnd);
-        const lines = blockText.split('\n');
-        let firstLineDelta = 0;
-        let totalDelta = 0;
-
-        const updatedLines = lines.map((line, idx) => {
-          let nextLine = line;
-          if (isShift) {
-            if (line.startsWith('  ')) nextLine = line.slice(2);
-            else if (line.startsWith('\t') || line.startsWith(' ')) nextLine = line.slice(1);
-          } else {
-            nextLine = '  ' + line;
-          }
-          const delta = nextLine.length - line.length;
-          if (idx === 0) firstLineDelta = delta;
-          totalDelta += delta;
-          return nextLine;
-        });
-
-        const replacement = updatedLines.join('\n');
-        const nextStart = Math.max(blockStart, selStart + firstLineDelta);
-        const nextEnd = Math.max(nextStart, selEnd + totalDelta);
-        replaceTextareaRange(blockStart, blockEnd, replacement, nextStart, nextEnd);
-      }
-
-      // Bind clickable file titles/names in the left drawer (preventing <label> from opening OS file dialog)
-      document.querySelectorAll('[data-edit-config]').forEach((el) => {
-        el.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const cfgType = el.getAttribute('data-edit-config');
-          openConfigEditor(cfgType);
-        });
+        showToast(`Loaded vehicle parameters from ${name}`);
       });
+    });
 
-      textarea.addEventListener('input', syncHighlightAndStats);
-      textarea.addEventListener('scroll', () => {
-        backdrop.scrollTop = textarea.scrollTop;
-        backdrop.scrollLeft = textarea.scrollLeft;
+    document.getElementById('input-road').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      readTextFile(file, (text, name) => {
+        rawRoadText = text;
+        document.getElementById('filename-road').textContent = name;
+        const statusEl = document.getElementById('status-road');
+        statusEl.textContent = 'Custom';
+        statusEl.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 shrink-0';
+        setRunningState(false);
+        initSimulation();
+        showToast(`Loaded road centerline from ${name}`);
       });
+    });
 
-      textarea.addEventListener('keydown', (e) => {
-        // Stop propagation so global simulation/camera listeners never interfere while typing
-        e.stopPropagation();
-
-        if ((e.ctrlKey || e.metaKey) && (e.key === '/' || e.code === 'Slash')) {
-          e.preventDefault();
-          toggleLineComments();
-          return;
-        }
-
-        if (e.key === 'Tab') {
-          e.preventDefault();
-          handleTabIndentation(e.shiftKey);
-          return;
-        }
-
-        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-          e.preventDefault();
-          applyEditorChanges();
-          return;
-        }
-
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          closeConfigEditor();
-        }
+    document.getElementById('input-driver').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      readTextFile(file, (text, name) => {
+        rawDriverText = text;
+        document.getElementById('filename-driver').textContent = name;
+        const statusEl = document.getElementById('status-driver');
+        statusEl.textContent = 'Custom';
+        statusEl.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 shrink-0';
+        setRunningState(false);
+        initSimulation();
+        showToast(`Loaded driver gains & speed profile from ${name}`);
       });
+    });
 
-      document.getElementById('btn-editor-apply').addEventListener('click', applyEditorChanges);
-      document.getElementById('btn-editor-cancel').addEventListener('click', closeConfigEditor);
-      document.getElementById('btn-close-editor').addEventListener('click', closeConfigEditor);
-
-      document.getElementById('btn-editor-download').addEventListener('click', () => {
-        if (!activeConfigType) return;
-        const meta = getConfigMeta(activeConfigType);
-        triggerDownload(meta.filename, textarea.value, 'text/plain;charset=utf-8;');
-        showToast(`Downloaded ${meta.filename}`);
-      });
-
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeConfigEditor();
-      });
-    })();
-
-    function loadGeometryFromFile(file, callback) {
-      const ext = file.name.split('.').pop().toLowerCase();
-      const reader = new FileReader();
-
-      if (ext === 'stl') {
-        reader.onload = (ev) => {
-          try {
-            const loader = new THREE.STLLoader();
-            const geom = loader.parse(ev.target.result);
-            geom.computeVertexNormals();
-            callback(geom);
-          } catch (err) {
-            showToast(`Failed to parse STL: ${err.message}`);
-          }
-        };
-        reader.readAsArrayBuffer(file);
-      } else if (ext === 'obj') {
-        reader.onload = (ev) => {
-          try {
-            const loader = new THREE.OBJLoader();
-            const obj = loader.parse(ev.target.result);
-            let foundGeom = null;
-            obj.traverse((child) => {
-              if (!foundGeom && child.isMesh && child.geometry) {
-                foundGeom = child.geometry.clone();
-              }
-            });
-            if (foundGeom) {
-              foundGeom.computeVertexNormals();
-              callback(foundGeom);
-            } else {
-              showToast('No mesh geometry found in .OBJ file.');
-            }
-          } catch (err) {
-            showToast(`Failed to parse OBJ: ${err.message}`);
-          }
-        };
-        reader.readAsText(file);
+    // Custom 3D Body & Wheel Mesh Uploaders (.OBJ & .STL)
+    function parseMeshBuffer(arrayBuffer, fileName) {
+      const lower = fileName.toLowerCase();
+      if (lower.endsWith('.stl')) {
+        const loader = new THREE.STLLoader();
+        const geo = loader.parse(arrayBuffer);
+        geo.computeVertexNormals();
+        return new THREE.Mesh(
+          geo,
+          new THREE.MeshStandardMaterial({ color: 0xe11d48, metalness: 0.5, roughness: 0.3 })
+        );
       } else {
-        showToast('Unsupported mesh format. Please upload .obj or .stl.');
+        const text = new TextDecoder().decode(arrayBuffer);
+        const loader = new THREE.OBJLoader();
+        const obj = loader.parse(text);
+        obj.traverse((child) => {
+          if (child.isMesh) {
+            child.material = new THREE.MeshStandardMaterial({ color: 0xe11d48, metalness: 0.5, roughness: 0.3 });
+            child.castShadow = true;
+          }
+        });
+        return obj;
       }
     }
 
     document.getElementById('input-body-mesh').addEventListener('change', (e) => {
       const file = e.target.files[0];
-      if (!file || !vehicle) return;
-      loadGeometryFromFile(file, (geom) => {
-        geom.computeBoundingBox();
-        const box = geom.boundingBox;
-        const size = new THREE.Vector3();
-        const center = new THREE.Vector3();
-        box.getSize(size);
-        box.getCenter(center);
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const meshObj = parseMeshBuffer(ev.target.result, file.name);
+          const box = new THREE.Box3().setFromObject(meshObj);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
 
-        geom.translate(-center.x, -center.y, -center.z);
-        const targetLen = (vehicle.p.a + vehicle.p.b) + 1.5;
-        const scale = targetLen / Math.max(0.01, size.x);
-        geom.scale(scale, scale, scale);
+          const targetLen = (vehicle.p.a + vehicle.p.b) * 1.45;
+          const maxDim = Math.max(size.x, size.y, size.z, 1e-4);
+          const scale = targetLen / maxDim;
 
-        const mesh = new THREE.Mesh(
-          geom,
-          new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.5, roughness: 0.3 })
-        );
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        customBodyMesh = mesh;
-        document.getElementById('filename-body-mesh').textContent = file.name;
-        rebuildVehicleDimensions();
-        showToast(`Applied custom body mesh: ${file.name}`);
-      });
+          meshObj.position.sub(center);
+          const wrapper = new THREE.Group();
+          wrapper.add(meshObj);
+          wrapper.scale.setScalar(scale);
+
+          customBodyMesh = wrapper;
+          document.getElementById('filename-body-mesh').textContent = file.name;
+          rebuildVehicleDimensions();
+          showToast(`Loaded custom 3D body mesh: ${file.name}`);
+        } catch (err) {
+          showToast(`Error parsing 3D body mesh: ${err.message}`);
+        }
+      };
+      reader.readAsArrayBuffer(file);
     });
 
     document.getElementById('input-wheel-mesh').addEventListener('change', (e) => {
       const file = e.target.files[0];
-      if (!file || !vehicle) return;
-      loadGeometryFromFile(file, (geom) => {
-        geom.computeBoundingBox();
-        const box = geom.boundingBox;
-        const size = new THREE.Vector3();
-        const center = new THREE.Vector3();
-        box.getSize(size);
-        box.getCenter(center);
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const meshObj = parseMeshBuffer(ev.target.result, file.name);
+          let extractedGeo = null;
+          meshObj.traverse((c) => {
+            if (c.isMesh && !extractedGeo) extractedGeo = c.geometry;
+          });
+          if (!extractedGeo) throw new Error('No triangle geometry found');
 
-        geom.translate(-center.x, -center.y, -center.z);
-        const targetDiam = vehicle.Re[0] * 2.0;
-        const maxDim = Math.max(0.01, size.x, size.y);
-        const scale = targetDiam / maxDim;
-        geom.scale(scale, scale, scale);
+          extractedGeo.computeBoundingBox();
+          const bb = extractedGeo.boundingBox;
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          bb.getSize(size);
+          bb.getCenter(center);
 
-        customWheelGeometry = geom;
-        document.getElementById('filename-wheel-mesh').textContent = file.name;
-        rebuildVehicleDimensions();
-        showToast(`Applied custom wheel mesh: ${file.name}`);
-      });
+          extractedGeo.translate(-center.x, -center.y, -center.z);
+          const currentRadius = Math.max(size.x, size.y, size.z, 1e-4) * 0.5;
+          const scale = vehicle.Re[0] / currentRadius;
+          extractedGeo.scale(scale, scale, scale);
+
+          customWheelGeometry = extractedGeo;
+          document.getElementById('filename-wheel-mesh').textContent = file.name;
+          rebuildVehicleDimensions();
+          showToast(`Loaded custom 3D wheel mesh: ${file.name}`);
+        } catch (err) {
+          showToast(`Error parsing 3D wheel mesh: ${err.message}`);
+        }
+      };
+      reader.readAsArrayBuffer(file);
     });
 
-    function triggerDownload(filename, content, mime = 'text/csv;charset=utf-8;') {
-      const blob = new Blob([content], { type: mime });
+    // ========================================================================
+    // 12. CSV TELEMETRY GENERATOR & SAMPLE INPUT DOWNLOADER
+    // ========================================================================
+    function triggerDownload(content, filename, mimeType = 'text/csv;charset=utf-8;') {
+      const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -4531,25 +4598,26 @@ maxHandwheelRad = 9.4248
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    // Download Active Vehicle Preset (or Custom File), Road & Driver Input Files
     document.getElementById('btn-download-samples').addEventListener('click', () => {
       const preset = VEHICLE_PRESETS[activePresetKey] || VEHICLE_PRESETS.sedan;
-      const vehDownloadName = isCustomVehicleFile ? customVehicleFileName : preset.downloadName;
-      triggerDownload(vehDownloadName, rawVehicleText, 'text/plain;charset=utf-8;');
-      setTimeout(() => triggerDownload('default_road.txt', rawRoadText, 'text/plain;charset=utf-8;'), 200);
-      setTimeout(() => triggerDownload('default_driver.txt', rawDriverText, 'text/plain;charset=utf-8;'), 400);
-      showToast(`Downloaded ${vehDownloadName}, default_road.txt & default_driver.txt`);
+      const vehFileName = isCustomVehicleFile ? customVehicleFileName : preset.downloadName;
+      triggerDownload(rawVehicleText, vehFileName, 'text/plain');
+      setTimeout(() => triggerDownload(rawRoadText, 'default_road.txt', 'text/plain'), 200);
+      setTimeout(() => triggerDownload(rawDriverText, 'default_driver.txt', 'text/plain'), 400);
+      showToast(`Downloaded ${vehFileName}, default_road.txt & default_driver.txt`);
     });
 
-    // CSV Builders for Telemetry Export
     function buildChassisCSV() {
       const header = [
-        'time_s', 'station_m', 'X_m', 'Y_m', 'Z_m', 'psi_rad', 'phi_rad', 'theta_rad',
-        'vx_mps', 'vy_mps', 'vz_mps', 'p_radps', 'q_radps', 'r_radps',
-        'ax_mps2', 'ay_mps2', 'az_mps2', 'dp_radps2', 'dq_radps2', 'dr_radps2',
+        'time_s', 'station_m', 'X_m', 'Y_m', 'Z_m',
+        'psi_rad', 'phi_rad', 'theta_rad',
+        'vx_mps', 'vy_mps', 'vz_mps',
+        'p_radps', 'q_radps', 'r_radps',
+        'ax_mps2', 'ay_mps2', 'az_mps2',
+        'dp_radps2', 'dq_radps2', 'dr_radps2',
         'handwheel_rad', 'delta_FL_rad', 'delta_FR_rad', 'delta_RL_rad', 'delta_RR_rad',
         'throttle_pct', 'brake_pct', 'gear', 'engine_rpm',
         'clutch_engagement', 'clutch_torque_Nm', 'clutch_slip_rpm', 'clutch_power_loss_W', 'launch_energy_kJ',
@@ -4563,12 +4631,10 @@ maxHandwheelRad = 9.4248
         d.p.toFixed(5), d.q.toFixed(5), d.r.toFixed(5),
         d.ax.toFixed(4), d.ay.toFixed(4), d.az.toFixed(4),
         d.dp.toFixed(5), d.dq.toFixed(5), d.dr.toFixed(5),
-        d.handwheel_rad.toFixed(5),
-        d.delta_FL.toFixed(5), d.delta_FR.toFixed(5), d.delta_RL.toFixed(5), d.delta_RR.toFixed(5),
-        d.throttle_pct.toFixed(2), d.brake_pct.toFixed(2),
-        d.gear, d.engine_rpm.toFixed(1),
+        d.handwheel_rad.toFixed(5), d.delta_FL.toFixed(5), d.delta_FR.toFixed(5), d.delta_RL.toFixed(5), d.delta_RR.toFixed(5),
+        d.throttle_pct.toFixed(2), d.brake_pct.toFixed(2), d.gear, d.engine_rpm.toFixed(1),
         d.clutch_engagement.toFixed(4), d.clutch_torque_Nm.toFixed(2), d.clutch_slip_rpm.toFixed(1),
-        d.clutch_power_loss_W.toFixed(1), d.launch_energy_kJ.toFixed(4),
+        d.clutch_power_loss_W.toFixed(1), d.launch_energy_kJ.toFixed(3),
         d.F_drag.toFixed(2), d.h_rc_eff.toFixed(4), d.h_pc_eff.toFixed(4)
       ].join(','));
 
@@ -4579,8 +4645,8 @@ maxHandwheelRad = 9.4248
       const header = [
         'time_s', 'station_m',
         'jounce_FL_m', 'jounce_FR_m', 'jounce_RL_m', 'jounce_RR_m',
-        'jounce_vel_FL_mps', 'jounce_vel_FR_mps', 'jounce_vel_RL_mps', 'jounce_vel_RR_mps',
-        'F_susp_dyn_FL_N', 'F_susp_dyn_FR_N', 'F_susp_dyn_RL_N', 'F_susp_dyn_RR_N',
+        'djounce_FL_mps', 'djounce_FR_mps', 'djounce_RL_mps', 'djounce_RR_mps',
+        'F_susp_FL_N', 'F_susp_FR_N', 'F_susp_RL_N', 'F_susp_RR_N',
         'F_jack_FL_N', 'F_jack_FR_N', 'F_jack_RL_N', 'F_jack_RR_N',
         'F_pitch_jack_FL_N', 'F_pitch_jack_FR_N', 'F_pitch_jack_RL_N', 'F_pitch_jack_RR_N',
         'camber_FL_rad', 'camber_FR_rad', 'camber_RL_rad', 'camber_RR_rad'
@@ -4603,8 +4669,8 @@ maxHandwheelRad = 9.4248
       const header = [
         'time_s', 'station_m',
         'omega_FL_radps', 'omega_FR_radps', 'omega_RL_radps', 'omega_RR_radps',
-        'slip_ratio_FL', 'slip_ratio_FR', 'slip_ratio_RL', 'slip_ratio_RR',
-        'slip_angle_FL_rad', 'slip_angle_FR_rad', 'slip_angle_RL_rad', 'slip_angle_RR_rad',
+        'sx_FL', 'sx_FR', 'sx_RL', 'sx_RR',
+        'alpha_FL_rad', 'alpha_FR_rad', 'alpha_RL_rad', 'alpha_RR_rad',
         'Fz_FL_N', 'Fz_FR_N', 'Fz_RL_N', 'Fz_RR_N',
         'Fx_tire_FL_N', 'Fx_tire_FR_N', 'Fx_tire_RL_N', 'Fx_tire_RR_N',
         'Fy_tire_FL_N', 'Fy_tire_FR_N', 'Fy_tire_RL_N', 'Fy_tire_RR_N',
@@ -4629,33 +4695,211 @@ maxHandwheelRad = 9.4248
       return [header, ...rows].join('\n');
     }
 
-    const exportModal = document.getElementById('export-modal');
+    const modal = document.getElementById('export-modal');
     document.getElementById('btn-download-data').addEventListener('click', () => {
       document.getElementById('modal-sample-count').textContent = telemetryLog.length;
-      exportModal.classList.remove('hidden');
-      exportModal.classList.add('flex');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     });
     document.getElementById('btn-close-modal').addEventListener('click', () => {
-      exportModal.classList.add('hidden');
-      exportModal.classList.remove('flex');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     });
-
     document.getElementById('btn-dl-chassis').addEventListener('click', () => {
-      triggerDownload('sim_chassis_6dof.csv', buildChassisCSV());
+      triggerDownload(buildChassisCSV(), 'sim_6dof_chassis.csv');
     });
     document.getElementById('btn-dl-susp').addEventListener('click', () => {
-      triggerDownload('sim_suspension.csv', buildSuspensionCSV());
+      triggerDownload(buildSuspensionCSV(), 'sim_suspension.csv');
     });
     document.getElementById('btn-dl-tires').addEventListener('click', () => {
-      triggerDownload('sim_tires.csv', buildTiresCSV());
+      triggerDownload(buildTiresCSV(), 'sim_tires_4corners.csv');
     });
     document.getElementById('btn-dl-all').addEventListener('click', () => {
-      triggerDownload('sim_chassis_6dof.csv', buildChassisCSV());
-      setTimeout(() => triggerDownload('sim_suspension.csv', buildSuspensionCSV()), 200);
-      setTimeout(() => triggerDownload('sim_tires.csv', buildTiresCSV()), 400);
-      exportModal.classList.add('hidden');
-      exportModal.classList.remove('flex');
-      showToast('Exported sim_chassis_6dof.csv, sim_suspension.csv & sim_tires.csv');
+      triggerDownload(buildChassisCSV(), 'sim_6dof_chassis.csv');
+      setTimeout(() => triggerDownload(buildSuspensionCSV(), 'sim_suspension.csv'), 200);
+      setTimeout(() => triggerDownload(buildTiresCSV(), 'sim_tires_4corners.csv'), 400);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      showToast('Exported 3 telemetry CSV files!');
+    });
+
+    // ========================================================================
+    // 13. VIDEO RECORDER (WebGL Canvas + Optional Telemetry HUD Composite)
+    // ========================================================================
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecordingVideo = false;
+    let recordStartTime = 0;
+    let recordTimerInterval = null;
+    let recordCompositorRAF = null;
+
+    const btnRecord = document.getElementById('btn-record-video');
+    const labelRecord = document.getElementById('label-record');
+    const recDot = document.getElementById('rec-dot');
+    const recTimer = document.getElementById('rec-timer');
+
+    function drawTelemetryOverlayOnCanvas(ctx, w, h) {
+      if (!simState || !latestTelemetry) return;
+      const [X, Y, psi, vx, vy, r, zs, phi, theta] = simState;
+      const dbg = currentControls.debug;
+
+      const pad = 16;
+      const boxH = 58;
+      const y0 = h - boxH - pad;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(11, 15, 25, 0.84)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(pad, y0, w - pad * 2, boxH, 10);
+      } else {
+        ctx.rect(pad, y0, w - pad * 2, boxH);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      const cols = [
+        { k: 'TIME / STN', v: `${simTime.toFixed(2)}s | ${dbg.station.toFixed(1)}m` },
+        { k: 'SPEED / GOAL', v: `${vx.toFixed(1)} / ${(dbg.v_goal || 0).toFixed(1)} m/s` },
+        { k: 'GEAR / RPM', v: `G${latestTelemetry.gear} @ ${Math.round(latestTelemetry.rpm)}` },
+        { k: 'CLUTCH / SLIP', v: `${Math.round((latestTelemetry.clutchEngagement ?? 1) * 100)}% | ${((latestTelemetry.clutchSlipPower ?? 0) / 1000).toFixed(1)}kW` },
+        { k: 'LAT G / YAW', v: `${(latestTelemetry.ay / 9.81).toFixed(2)}g | ${(r * 57.2958).toFixed(1)}°/s` },
+        { k: 'ROLL / PITCH', v: `${(phi * 57.2958).toFixed(2)}° / ${(theta * 57.2958).toFixed(2)}°` },
+        { k: 'STEER / ERR', v: `${(currentControls.handwheelRad * 57.2958).toFixed(1)}° | ${dbg.latError.toFixed(2)}m` },
+        { k: 'THR / BRK', v: `${Math.round(currentControls.throttlePct)}% / ${Math.round(currentControls.brakePct)}%` }
+      ];
+
+      const colW = (w - pad * 2 - 24) / cols.length;
+      cols.forEach((c, idx) => {
+        const cx = pad + 14 + idx * colW;
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.fillText(c.k, cx, y0 + 21);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        ctx.fillText(c.v, cx, y0 + 42);
+      });
+
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(pad + 14, pad + 14, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.fillText('ISO 8855 10-DOF SIMULATION', pad + 26, pad + 18);
+
+      ctx.restore();
+    }
+
+    function startVideoRecording() {
+      const glCanvas = renderer.domElement;
+      const burnHud = document.getElementById('chk-video-hud').checked;
+      let stream;
+
+      if (burnHud) {
+        const compCanvas = document.createElement('canvas');
+        compCanvas.width = glCanvas.width;
+        compCanvas.height = glCanvas.height;
+        const compCtx = compCanvas.getContext('2d');
+
+        const drawLoop = () => {
+          if (!isRecordingVideo) return;
+          if (compCanvas.width !== glCanvas.width || compCanvas.height !== glCanvas.height) {
+            compCanvas.width = glCanvas.width;
+            compCanvas.height = glCanvas.height;
+          }
+          compCtx.drawImage(glCanvas, 0, 0);
+          drawTelemetryOverlayOnCanvas(compCtx, compCanvas.width, compCanvas.height);
+          recordCompositorRAF = requestAnimationFrame(drawLoop);
+        };
+        isRecordingVideo = true;
+        drawLoop();
+        stream = compCanvas.captureStream(30);
+      } else {
+        isRecordingVideo = true;
+        stream = glCanvas.captureStream(30);
+      }
+
+      const mimeCandidates = [
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm',
+        'video/mp4'
+      ];
+      const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+
+      recordedChunks = [];
+      try {
+        mediaRecorder = mimeType
+          ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6000000 })
+          : new MediaRecorder(stream);
+      } catch (err) {
+        isRecordingVideo = false;
+        showToast('Video recording is not supported in this browser.');
+        return;
+      }
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        isRecordingVideo = false;
+        if (recordCompositorRAF) cancelAnimationFrame(recordCompositorRAF);
+        clearInterval(recordTimerInterval);
+
+        const ext = (mediaRecorder.mimeType || '').includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `vds_10dof_sim_${Date.now()}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+        btnRecord.className = 'w-full px-3 py-2 rounded-lg font-semibold text-xs bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40 flex items-center justify-center gap-2 transition';
+        recDot.classList.remove('animate-ping');
+        labelRecord.textContent = 'Record Video';
+        recTimer.classList.add('hidden');
+        showToast(`Saved simulation video (.${ext})!`);
+      };
+
+      mediaRecorder.start(250);
+      recordStartTime = performance.now();
+
+      btnRecord.className = 'w-full px-3 py-2 rounded-lg font-semibold text-xs bg-rose-600 hover:bg-rose-500 text-white border border-rose-400 flex items-center justify-center gap-2 shadow-lg shadow-rose-950/60 transition';
+      recDot.classList.add('animate-ping');
+      labelRecord.textContent = 'Stop Rec';
+      recTimer.textContent = '00:00';
+      recTimer.classList.remove('hidden');
+
+      recordTimerInterval = setInterval(() => {
+        const sec = Math.floor((performance.now() - recordStartTime) / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        recTimer.textContent = `${mm}:${ss}`;
+      }, 500);
+
+      showToast('Recording simulation video... Click "Stop Rec" to download.');
+    }
+
+    function stopVideoRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+    }
+
+    btnRecord.addEventListener('click', () => {
+      if (isRecordingVideo) {
+        stopVideoRecording();
+      } else {
+        startVideoRecording();
+      }
     });
 
     window.addEventListener('resize', () => {
@@ -4664,197 +4908,7 @@ maxHandwheelRad = 9.4248
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // ========================================================================
-    // 12. CLIENT-SIDE VIDEO RECORDING
-    // ========================================================================
-    let mediaRecorder = null;
-    let recordedChunks = [];
-    let isRecordingVideo = false;
-    let recStartTime = 0;
-    let recTimerInterval = null;
-    let compositeCanvas = null;
-    let compositeCtx = null;
-    let compositeAnimId = null;
-
-    function getSupportedVideoMime() {
-      const candidates = [
-        { mime: 'video/webm;codecs=vp9', ext: 'webm' },
-        { mime: 'video/webm;codecs=vp8', ext: 'webm' },
-        { mime: 'video/webm', ext: 'webm' },
-        { mime: 'video/mp4', ext: 'mp4' }
-      ];
-      for (const c of candidates) {
-        if (window.MediaRecorder && MediaRecorder.isTypeSupported(c.mime)) {
-          return c;
-        }
-      }
-      return { mime: '', ext: 'webm' };
-    }
-
-    function drawVideoTelemetryOverlay(ctx, w, h) {
-      if (!simState || !latestTelemetry) return;
-      const [X, Y, psi, vx, vy, r, zs, phi, theta] = simState;
-      const dbg = currentControls.debug;
-
-      ctx.save();
-      ctx.fillStyle = 'rgba(11, 15, 25, 0.78)';
-      ctx.beginPath();
-      ctx.roundRect(16, 16, 365, 34, 8);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = 'bold 12px "JetBrains Mono", monospace';
-      ctx.fillText('VDS-10DOF ISO 8855', 28, 37);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '12px "JetBrains Mono", monospace';
-      ctx.fillText(`| t=${simTime.toFixed(2)}s  s=${dbg.station.toFixed(1)}m`, 172, 37);
-
-      const barH = 44;
-      const barY = h - barH - 16;
-      ctx.fillStyle = 'rgba(11, 15, 25, 0.82)';
-      ctx.beginPath();
-      ctx.roundRect(16, barY, w - 32, barH, 10);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-      ctx.stroke();
-
-      const ayG = (latestTelemetry.ay / 9.81).toFixed(2);
-      const rollDeg = (phi * 57.2958).toFixed(2);
-      const clutchPct = Math.round((latestTelemetry.clutchEngagement ?? 1) * 100);
-      const slipKW = ((latestTelemetry.clutchSlipPower ?? 0) / 1000).toFixed(1);
-      const gripPcts = latestTelemetry.sat
-        ? latestTelemetry.sat.map(u => `${Math.round(u * 100)}%`).join('/')
-        : '0%/0%/0%/0%';
-
-      const summary =
-        `Vx: ${vx.toFixed(1)}/${(dbg.v_goal || 0).toFixed(1)} m/s   ` +
-        `G${latestTelemetry.gear} @ ${Math.round(latestTelemetry.rpm)} rpm   ` +
-        `Clutch: ${clutchPct}% (${slipKW}kW)   ` +
-        `Ay: ${ayG}g  Roll: ${rollDeg}°   ` +
-        `Grip: ${gripPcts}`;
-
-      ctx.fillStyle = '#f1f5f9';
-      ctx.font = '600 12px "JetBrains Mono", monospace';
-      ctx.fillText(summary, 28, barY + 26);
-      ctx.restore();
-    }
-
-    function startVideoRecording() {
-      if (!window.MediaRecorder) {
-        showToast('MediaRecorder API is not supported in this browser.');
-        return;
-      }
-
-      const burnHud = document.getElementById('chk-video-hud').checked;
-      const webglCanvas = renderer.domElement;
-      let stream;
-
-      if (burnHud) {
-        compositeCanvas = document.createElement('canvas');
-        compositeCanvas.width = webglCanvas.width;
-        compositeCanvas.height = webglCanvas.height;
-        compositeCtx = compositeCanvas.getContext('2d');
-
-        const copyFrame = () => {
-          if (!isRecordingVideo) return;
-          if (compositeCanvas.width !== webglCanvas.width || compositeCanvas.height !== webglCanvas.height) {
-            compositeCanvas.width = webglCanvas.width;
-            compositeCanvas.height = webglCanvas.height;
-          }
-          compositeCtx.drawImage(webglCanvas, 0, 0);
-          drawVideoTelemetryOverlay(compositeCtx, compositeCanvas.width, compositeCanvas.height);
-          compositeAnimId = requestAnimationFrame(copyFrame);
-        };
-        isRecordingVideo = true;
-        copyFrame();
-        stream = compositeCanvas.captureStream(60);
-      } else {
-        isRecordingVideo = true;
-        stream = webglCanvas.captureStream(60);
-      }
-
-      const { mime, ext } = getSupportedVideoMime();
-      recordedChunks = [];
-      try {
-        mediaRecorder = mime
-          ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 })
-          : new MediaRecorder(stream);
-      } catch (e) {
-        mediaRecorder = new MediaRecorder(stream);
-      }
-
-      mediaRecorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-      };
-
-      mediaRecorder.onstop = () => {
-        if (compositeAnimId) cancelAnimationFrame(compositeAnimId);
-        compositeCanvas = null;
-        compositeCtx = null;
-
-        const blob = new Blob(recordedChunks, { type: mime || 'video/webm' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `vds_10dof_sim_${Date.now()}.${ext}`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast(`Saved simulation video (.${ext})!`);
-      };
-
-      mediaRecorder.start(200);
-      recStartTime = performance.now();
-
-      const btn = document.getElementById('btn-record-video');
-      btn.classList.remove('bg-slate-800', 'text-rose-300', 'border-rose-500/40');
-      btn.classList.add('bg-rose-600', 'text-white', 'border-rose-400');
-      document.getElementById('rec-dot').classList.add('animate-ping');
-      document.getElementById('label-record').textContent = 'Stop Rec';
-      const timerEl = document.getElementById('rec-timer');
-      timerEl.classList.remove('hidden');
-      timerEl.textContent = '00:00';
-
-      recTimerInterval = setInterval(() => {
-        const elapsedSec = Math.floor((performance.now() - recStartTime) / 1000);
-        const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
-        const secs = String(elapsedSec % 60).padStart(2, '0');
-        timerEl.textContent = `${mins}:${secs}`;
-      }, 250);
-
-      showToast('Recording simulation video... Click "Stop Rec" to save.');
-    }
-
-    function stopVideoRecording() {
-      isRecordingVideo = false;
-      clearInterval(recTimerInterval);
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-        mediaRecorder.stop();
-      }
-
-      const btn = document.getElementById('btn-record-video');
-      btn.classList.add('bg-slate-800', 'text-rose-300', 'border-rose-500/40');
-      btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-400');
-      document.getElementById('rec-dot').classList.remove('animate-ping');
-      document.getElementById('label-record').textContent = 'Record Video';
-      document.getElementById('rec-timer').classList.add('hidden');
-    }
-
-    document.getElementById('btn-record-video').addEventListener('click', () => {
-      if (!isRecordingVideo) {
-        startVideoRecording();
-      } else {
-        stopVideoRecording();
-      }
-    });
-
-    // ========================================================================
-    // 13. BOOTSTRAP APPLICATION
-    // ========================================================================
+    // Boot simulation on page load
     initSimulation();
     requestAnimationFrame(animate);
   </script>
