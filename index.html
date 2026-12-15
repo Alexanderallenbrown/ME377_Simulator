@@ -396,6 +396,10 @@ kpSteer = 0.88
       <div class="border-t border-slate-700/70 pt-2 space-y-1.5">
         <h3 class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Viewport Aids</h3>
         <label class="flex items-center justify-between text-[11px] text-slate-300 cursor-pointer">
+          <span>Skid Pad Environment</span>
+          <input type="checkbox" id="chk-force-skidpad" class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-0" />
+        </label>
+        <label class="flex items-center justify-between text-[11px] text-slate-300 cursor-pointer">
           <span>Pure Pursuit Target</span>
           <input type="checkbox" id="chk-show-target" checked class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-0" />
         </label>
@@ -2598,8 +2602,24 @@ maxHandwheelRad = 9.4248
       const modeTag = driver.mode === 'open_loop' ? ' [Open-Loop]' : '';
       document.getElementById('info-drivetrain').textContent = `${vParams.driveType || 'RWD'} • ${clutchLabel}${modeTag}`;
       document.getElementById('info-track-len').textContent = driver.mode === 'open_loop'
-        ? `${driver.getOpenLoopDuration().toFixed(1)}s OL / ${driver.getTotalLength().toFixed(0)}m`
+        ? `${driver.getOpenLoopDuration().toFixed(1)}s OL / Skid Pad`
         : `${driver.getTotalLength().toFixed(1)} m`;
+
+      // Sync Skid Pad toggle visual state when open_loop is active
+      const skidpadChk = document.getElementById('chk-force-skidpad');
+      if (skidpadChk) {
+        if (driver.mode === 'open_loop') {
+          skidpadChk.checked = true;
+          skidpadChk.disabled = true;
+          skidpadChk.title = 'Automatically enabled in open_loop driver mode';
+        } else {
+          if (skidpadChk.disabled) {
+            skidpadChk.checked = false;
+          }
+          skidpadChk.disabled = false;
+          skidpadChk.title = 'Switch ground to large asphalt skid pad';
+        }
+      }
 
       rebuildRoadMesh();
       rebuildVehicleDimensions();
@@ -2720,9 +2740,58 @@ maxHandwheelRad = 9.4248
       return tex;
     }
 
+    // Procedural asphalt skid-pad texture: fine aggregate noise + 25m major grid + 5m off-white dot grid
+    function createSkidpadTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // Dark asphalt base matching createAsphaltTexture()
+      ctx.fillStyle = '#1e2229';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Fine surface aggregate speckle for high-frequency speed perception
+      for (let i = 0; i < 18000; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const v = 22 + Math.floor(Math.random() * 28);
+        ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
+        ctx.fillRect(x, y, 2, 2);
+      }
+
+      // Subtle 25m x 25m major tile boundary lines
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, 510, 510);
+
+      // Regular 5x5 grid of crisp off-white dots (102.4px = 5.0 m spacing at 160x160 repeat over 4000m)
+      const step = 512 / 5;
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.42)';
+      for (let ix = 0; ix < 5; ix++) {
+        for (let iy = 0; iy < 5; iy++) {
+          const cx = (ix + 0.5) * step;
+          const cy = (iy + 0.5) * step;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(160, 160);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    const grassTexture = createGrassTexture();
+    const skidpadTexture = createSkidpadTexture();
+
     const groundGeo = new THREE.PlaneGeometry(4000, 4000);
     const groundMat = new THREE.MeshStandardMaterial({
-      map: createGrassTexture(),
+      map: grassTexture,
       roughness: 0.92,
       metalness: 0.02
     });
@@ -2772,8 +2841,71 @@ maxHandwheelRad = 9.4248
       while (roadGroup.children.length > 0) {
         const child = roadGroup.children[0];
         if (child.geometry) child.geometry.dispose();
+        if (child.material && child.material.dispose && child.material !== groundMat) {
+          child.material.dispose();
+        }
         roadGroup.remove(child);
       }
+
+      const forceSkidpad = document.getElementById('chk-force-skidpad')?.checked || false;
+      const useSkidpad = (driver && driver.mode === 'open_loop') || forceSkidpad;
+
+      if (useSkidpad) {
+        // Transition ground plane to large textured asphalt skid pad with 5m off-white dot grid
+        groundMat.map = skidpadTexture;
+        groundMat.roughness = 0.86;
+        groundMat.needsUpdate = true;
+
+        const startPt = driver ? driver.sampleRoadAtStation(0) : { X: 0, Y: 0, Z: 0, psi: 0 };
+        const originThree = isoToThree(startPt.X, startPt.Y, startPt.Z);
+        const padMarkings = new THREE.Group();
+        padMarkings.position.copy(originThree);
+        padMarkings.rotation.y = startPt.psi;
+
+        const paintMat = new THREE.MeshBasicMaterial({
+          color: 0xe2e8f0,
+          transparent: true,
+          opacity: 0.45,
+          side: THREE.DoubleSide
+        });
+        const accentMat = new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.45,
+          side: THREE.DoubleSide
+        });
+
+        // Start-origin crosshair & launch box aligned with initial vehicle heading
+        const crossLong = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 0.14), accentMat);
+        crossLong.rotation.x = -Math.PI / 2;
+        crossLong.position.y = 0.01;
+
+        const crossLat = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 6.0), paintMat);
+        crossLat.rotation.x = -Math.PI / 2;
+        crossLat.position.y = 0.01;
+
+        // R = 30 m constant-radius skid-pad reference circle tangent to start line (centered 30 m to the left, -Z in Three.js)
+        const skidRadius = 30.0;
+        const ringGeo = new THREE.RingGeometry(skidRadius - 0.15, skidRadius + 0.15, 96);
+        ringGeo.rotateX(-Math.PI / 2);
+        const ringMesh = new THREE.Mesh(ringGeo, paintMat);
+        ringMesh.position.set(0, 0.01, -skidRadius);
+
+        // Center dot of the R = 30 m skid-pad circle
+        const centerDotGeo = new THREE.CircleGeometry(0.45, 24);
+        centerDotGeo.rotateX(-Math.PI / 2);
+        const centerDot = new THREE.Mesh(centerDotGeo, accentMat);
+        centerDot.position.set(0, 0.01, -skidRadius);
+
+        padMarkings.add(crossLong, crossLat, ringMesh, centerDot);
+        roadGroup.add(padMarkings);
+        return;
+      }
+
+      // Restore grass terrain & narrow proving-ground handling road for closed-loop experiments
+      groundMat.map = grassTexture;
+      groundMat.roughness = 0.92;
+      groundMat.needsUpdate = true;
 
       if (!driver || driver.road.length < 2) return;
 
@@ -3649,6 +3781,10 @@ maxHandwheelRad = 9.4248
       cameraMode = e.target.value;
     });
 
+    document.getElementById('chk-force-skidpad').addEventListener('change', () => {
+      rebuildRoadMesh();
+    });
+
     document.getElementById('select-clutch-mode').addEventListener('change', (e) => {
       clutchControlMode = e.target.value;
       const box = document.getElementById('manual-clutch-box');
@@ -4243,8 +4379,8 @@ maxHandwheelRad = 9.4248
       try {
         mediaRecorder = mime
           ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 })
-          : new MediaRecorder(stream, { videoBitsPerSecond: 8000000 });
-      } catch (err) {
+          : new MediaRecorder(stream);
+      } catch (e) {
         mediaRecorder = new MediaRecorder(stream);
       }
 
@@ -4253,82 +4389,72 @@ maxHandwheelRad = 9.4248
       };
 
       mediaRecorder.onstop = () => {
+        if (compositeAnimId) cancelAnimationFrame(compositeAnimId);
+        compositeCanvas = null;
+        compositeCtx = null;
+
         const blob = new Blob(recordedChunks, { type: mime || 'video/webm' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
         a.href = url;
-        a.download = `vehicle_sim_${stamp}.${ext}`;
+        a.download = `vds_10dof_sim_${Date.now()}.${ext}`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast(`Saved video recording: vehicle_sim_${stamp}.${ext}`);
+        showToast(`Saved simulation video (.${ext})!`);
       };
 
-      mediaRecorder.start(250);
+      mediaRecorder.start(200);
       recStartTime = performance.now();
 
       const btn = document.getElementById('btn-record-video');
-      const dot = document.getElementById('rec-dot');
-      const label = document.getElementById('label-record');
+      btn.classList.remove('bg-slate-800', 'text-rose-300', 'border-rose-500/40');
+      btn.classList.add('bg-rose-600', 'text-white', 'border-rose-400');
+      document.getElementById('rec-dot').classList.add('animate-ping');
+      document.getElementById('label-record').textContent = 'Stop Rec';
       const timerEl = document.getElementById('rec-timer');
-
-      btn.className = 'w-full px-3 py-2 rounded-lg font-semibold text-xs bg-rose-600 hover:bg-rose-500 text-white border border-rose-400 flex items-center justify-center gap-2 shadow-lg shadow-rose-900/50 transition';
-      dot.className = 'w-2.5 h-2.5 rounded-full bg-white animate-ping shrink-0';
-      label.textContent = 'Stop & Save';
       timerEl.classList.remove('hidden');
       timerEl.textContent = '00:00';
 
       recTimerInterval = setInterval(() => {
         const elapsedSec = Math.floor((performance.now() - recStartTime) / 1000);
-        const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
-        const ss = String(elapsedSec % 60).padStart(2, '0');
-        timerEl.textContent = `${mm}:${ss}`;
-      }, 500);
+        const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+        const secs = String(elapsedSec % 60).padStart(2, '0');
+        timerEl.textContent = `${mins}:${secs}`;
+      }, 250);
 
-      showToast('Recording simulation viewport... Click "Stop & Save" when finished.');
+      showToast('Recording simulation video... Click "Stop Rec" to save.');
     }
 
     function stopVideoRecording() {
       isRecordingVideo = false;
-      if (compositeAnimId) {
-        cancelAnimationFrame(compositeAnimId);
-        compositeAnimId = null;
-      }
-      if (recTimerInterval) {
-        clearInterval(recTimerInterval);
-        recTimerInterval = null;
-      }
+      clearInterval(recTimerInterval);
       if (mediaRecorder && mediaRecorder.state !== 'inactive') {
         mediaRecorder.stop();
       }
 
       const btn = document.getElementById('btn-record-video');
-      const dot = document.getElementById('rec-dot');
-      const label = document.getElementById('label-record');
-      const timerEl = document.getElementById('rec-timer');
-
-      btn.className = 'w-full px-3 py-2 rounded-lg font-semibold text-xs bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40 flex items-center justify-center gap-2 transition';
-      dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
-      label.textContent = 'Record Video';
-      timerEl.classList.add('hidden');
+      btn.classList.add('bg-slate-800', 'text-rose-300', 'border-rose-500/40');
+      btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-400');
+      document.getElementById('rec-dot').classList.remove('animate-ping');
+      document.getElementById('label-record').textContent = 'Record Video';
+      document.getElementById('rec-timer').classList.add('hidden');
     }
 
     document.getElementById('btn-record-video').addEventListener('click', () => {
-      if (isRecordingVideo) {
-        stopVideoRecording();
-      } else {
+      if (!isRecordingVideo) {
         startVideoRecording();
+      } else {
+        stopVideoRecording();
       }
     });
 
-    // Boot Application
-    window.onload = function () {
-      initSimulation();
-      lastFrameTime = performance.now();
-      requestAnimationFrame(animate);
-    };
+    // ========================================================================
+    // 13. BOOTSTRAP APPLICATION
+    // ========================================================================
+    initSimulation();
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
