@@ -666,12 +666,21 @@ kpSteer = 0.88
 
       <!-- Footer Action Buttons -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1 shrink-0">
-        <button id="btn-editor-download" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition">
-          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-          </svg>
-          <span>Save .txt to Disk</span>
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-editor-upload" type="button" class="px-3 py-2 rounded-xl bg-sky-600/90 hover:bg-sky-500 text-white text-xs font-medium flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            <span>Upload .txt File</span>
+          </button>
+
+          <button id="btn-editor-download" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span>Save .txt to Disk</span>
+          </button>
+        </div>
 
         <div class="flex items-center gap-2">
           <button id="btn-editor-cancel" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-300 transition">
@@ -2155,7 +2164,10 @@ maxHandwheelRad = 9.4248
         const T_clutch_max = (clutchType === 'direct') ? p.maxTorque * 4.0 : p.maxTorque * 1.45;
         const dOmegaLock = ((p.clutchLockDeltaRPM ?? 60) * 2 * Math.PI) / 60;
         const slipOmega = omega_e - omega_in;
-        const T_clutch = u_clutch * T_clutch_max * Math.tanh(slipOmega / Math.max(1.0, dOmegaLock));
+        const T_clutch_raw = u_clutch * T_clutch_max * Math.tanh(slipOmega / Math.max(1.0, dOmegaLock));
+        const T_clutch = (clutchType === 'centrifugal')
+          ? Math.max(-0.15 * p.maxTorque, T_clutch_raw) // Freewheel on overrun to prevent low-gear lockup
+          : T_clutch_raw;
 
         let dOmega_e = (T_eng_net - T_clutch) / Ie;
         if (omega_e <= 0 && dOmega_e < 0) dOmega_e = 0;
@@ -4338,6 +4350,19 @@ maxHandwheelRad = 9.4248
       document.getElementById('btn-editor-apply').addEventListener('click', applyEditorChanges);
       document.getElementById('btn-editor-cancel').addEventListener('click', closeConfigEditor);
       document.getElementById('btn-close-editor').addEventListener('click', closeConfigEditor);
+      document.getElementById('btn-editor-upload').addEventListener('click', () => {
+        if (!activeConfigTarget) return;
+        const inputMap = {
+          vehicle: 'input-vehicle',
+          road: 'input-road',
+          driver: 'input-driver'
+        };
+        const fileInput = document.getElementById(inputMap[activeConfigTarget]);
+        if (fileInput) {
+          closeConfigEditor();
+          fileInput.click();
+        }
+      });
       document.getElementById('btn-editor-download').addEventListener('click', () => {
         const fname = badgeEl.textContent || 'config.txt';
         triggerDownload(textarea.value, fname, 'text/plain');
