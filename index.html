@@ -2164,10 +2164,11 @@ maxHandwheelRad = 9.4248
         const T_clutch_max = (clutchType === 'direct') ? p.maxTorque * 4.0 : p.maxTorque * 1.45;
         const dOmegaLock = ((p.clutchLockDeltaRPM ?? 60) * 2 * Math.PI) / 60;
         const slipOmega = omega_e - omega_in;
+        // Replace the T_clutch assignment in computePowertrainAndClutch():
         const T_clutch_raw = u_clutch * T_clutch_max * Math.tanh(slipOmega / Math.max(1.0, dOmegaLock));
         const T_clutch = (clutchType === 'centrifugal')
-          ? Math.max(-0.15 * p.maxTorque, T_clutch_raw) // Freewheel on overrun to prevent low-gear lockup
-          : T_clutch_raw;
+          ? Math.max(-0.15 * p.maxTorque, T_clutch_raw)
+          : Math.max(-0.25 * p.maxTorque, T_clutch_raw);
 
         let dOmega_e = (T_eng_net - T_clutch) / Ie;
         if (omega_e <= 0 && dOmega_e < 0) dOmega_e = 0;
